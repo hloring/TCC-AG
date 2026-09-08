@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<solution name="cefetmg-timoteo-ec-2026-1" runtime="25.0" cores="1" technique="Algoritmo Genetico (DEAP)" author="" institution="CEFET-MG" country="BR">
+  <class id="EC1::CFVR|U|1" days="010000" start="130" weeks="1" room="B10"/>
+  <class id="EC1::CFVR|U|2" days="001000" start="107" weeks="1" room="B37"/>
+  <class id="EC1::CFVR|U|3" days="000010" start="107" weeks="1" room="B09"/>
+  <class id="EC1::Cic. E.E.|U|1" days="000010" start="130" weeks="1" room="B43"/>
+  <class id="EC1::FPI|U|1" days="000100" start="130" weeks="1" room="B31"/>
+  <class id="EC1::Fil. Tec.|U|1" days="000100" start="84" weeks="1" room="B43"/>
+  <class id="EC1::IEC|U|1" days="000100" start="107" weeks="1" room="B15"/>
+  <class id="EC1::Lab. Cic. E.E.|T1|1" days="100000" start="84" weeks="1" room="B24"/>
+  <class id="EC1::Lab. Cic. E.E.|T2|1" days="100000" start="107" weeks="1" room="B24"/>
+  <class id="EC1::Lab. Cic. E.E.|T3|1" days="100000" start="130" weeks="1" room="B24"/>
+  <class id="EC1::Lab. FPI|T1|1" days="000010" start="84" weeks="1" room="B23"/>
+  <class id="EC1::Lab. FPI|T2|1" days="010000" start="107" weeks="1" room="B23"/>
+  <class id="EC1::Lab. FPI|T3|1" days="001000" start="130" weeks="1" room="B40"/>
+  <class id="EC1::MC|U|1" days="001000" start="84" weeks="1" room="B39"/>
+  <class id="EC10::Estágio-EC|U|1" days="000010" start="156" weeks="1" room="B33"/>
+  <class id="EC10::TCCII-EP|U|1" days="001000" start="166" weeks="1" room="B39"/>
+  <class id="EC2::GAAL|U|1" days="010000" start="130" weeks="1" room="B37"/>
+  <class id="EC2::GAAL|U|2" days="100000" start="84" weeks="1" room="B37"/>
+  <class id="EC2::IS|U|1" days="001000" start="130" weeks="1" room="B31"/>
+  <class id="EC2::IS|U|2" days="000100" start="84" weeks="1" room="B37"/>
+  <class id="EC3::AOCI|U|1" days="001000" start="130" weeks="1" room="B39"/>
+  <class id="EC3::AOCI|U|2" days="000100" start="156" weeks="1" room="B09"/>
+  <class id="EC3::BDII|U|1" days="000010" start="199" weeks="1" room="B18"/>
+  <class id="EC3::CFVVI|U|1" days="100000" start="156" weeks="1" room="B33"/>
+  <class id="EC3::CFVVI|U|2" days="000100" start="179" weeks="1" room="B33"/>
+  <class id="EC3::FM|U|1" days="001000" start="156" weeks="1" room="B46"/>
+  <class id="EC3::FM|U|2" days="010000" start="166" weeks="1" room="B39"/>
+  <class id="EC3::Lab. AOCI|G1|1" days="100000" start="179" weeks="1" room="B23"/>
+  <class id="EC3::Lab. AOCI|G2|1" days="000100" start="199" weeks="1" room="B20"/>
+  <class id="EC3::Lab. BDII|G1|1" days="001000" start="179" weeks="1" room="B20"/>
+  <class id="EC3::Lab. BDII|G2|1" days="100000" start="189" weeks="1" room="B20"/>
+  <class id="EC3::Lab. POO|G1|1" days="010000" start="84" weeks="1" room="B23"/>
+  <class id="EC3::Lab. POO|G2|1" days="000010" start="179" weeks="1" room="B20"/>
+  <class id="EC3::Lab. RCII|T1|1" days="100000" start="84" weeks="1" room="B23"/>
+  <class id="EC3::Lab. RCII|T2|1" days="001000" start="84" weeks="1" room="B47"/>
+  <class id="EC3::Lab. RCII|T3|1" days="000010" start="179" weeks="1" room="B23"/>
+  <class id="EC3::POO|U|1" days="010000" start="199" weeks="1" room="B09"/>
+  <class id="EC3::RCII|G1|1" days="100000" start="130" weeks="1" room="B34"/>
+  <class id="EC3::RCII|G2|1" days="100000" start="107" weeks="1" room="B39"/>
+  <class id="EC4::AOCII|U|1" days="000100" start="179" weeks="1" room="B39"/>
+  <class id="EC4::Lab. AOCII|G1|1" days="001000" start="84" weeks="1" room="B40"/>
+  <class id="EC4::Lab. AOCII|G2|1" days="000010" start="130" weeks="1" room="B23"/>
+  <class id="EC4::TE. Prog. C|U|1" days="010000" start="130" weeks="1" room="B40"/>
+  <class id="EC4::TE. Prog. C|U|2" days="100000" start="166" weeks="1" room="B20"/>
+  <class id="EC5::AEDII|U|1" days="000010" start="130" weeks="1" room="B37"/>
+  <class id="EC5::AEDII|U|2" days="001000" start="179" weeks="1" room="B34"/>
+  <class id="EC5::CLP|U|1" days="001000" start="156" weeks="1" room="B18"/>
+  <class id="EC5::DS|G1|1" days="001000" start="199" weeks="1" room="B20"/>
+  <class id="EC5::DS|G2|1" days="000100" start="84" weeks="1" room="B47"/>
+  <class id="EC5::DS|G1|2" days="000010" start="179" weeks="1" room="B47"/>
+  <class id="EC5::DS|G2|2" days="010000" start="130" weeks="1" room="B47"/>
+  <class id="EC5::EF-EOFM|G1|1" days="010000" start="156" weeks="1" room="LAB_FISICA"/>
+  <class id="EC5::EF-EOFM|G2|1" days="100000" start="130" weeks="1" room="LAB_FISICA"/>
+  <class id="EC5::ESI|U|1" days="010000" start="107" weeks="1" room="B34"/>
+  <class id="EC5::ESI|U|2" days="100000" start="179" weeks="1" room="B07"/>
+  <class id="EC5::FE|U|1" days="000100" start="199" weeks="1" room="B37"/>
+  <class id="EC5::FE|U|2" days="100000" start="107" weeks="1" room="B37"/>
+  <class id="EC5::Inglês II|U|1" days="000010" start="156" weeks="1" room="B18"/>
+  <class id="EC5::Lab. SO|G1|1" days="100000" start="199" weeks="1" room="B40"/>
+  <class id="EC5::Lab. SO|G2|1" days="000010" start="107" weeks="1" room="B23"/>
+  <class id="EC5::MNC|G1|1" days="000010" start="199" weeks="1" room="B47"/>
+  <class id="EC5::MNC|G2|1" days="010000" start="199" weeks="1" room="B40"/>
+  <class id="EC5::MNC|G1|2" days="000100" start="156" weeks="1" room="B23"/>
+  <class id="EC5::MNC|G2|2" days="000100" start="179" weeks="1" room="B23"/>
+  <class id="EC5::SO|U|1" days="001000" start="107" weeks="1" room="B31"/>
+  <class id="EC5::Tec. Prog.|U|1" days="000100" start="130" weeks="1" room="B47"/>
+  <class id="EC5::Tec. Prog.|U|2" days="010000" start="179" weeks="1" room="B40"/>
+  <class id="EC7::CDI|Grupo 1|1" days="000010" start="130" weeks="1" room="B20"/>
+  <class id="EC7::CDI|Grupo 2|1" days="001000" start="219" weeks="1" room="B40"/>
+  <class id="EC7::CDI|Grupo 1|2" days="010000" start="219" weeks="1" room="B47"/>
+  <class id="EC7::CDI|Grupo 2|2" days="000010" start="156" weeks="1" room="B47"/>
+  <class id="EC7::Comp.|U|1" days="000010" start="179" weeks="1" room="B34"/>
+  <class id="EC7::Comp.|U|2" days="000100" start="189" weeks="1" room="B10"/>
+  <class id="EC7::DM|U|1" days="001000" start="199" weeks="1" room="B23"/>
+  <class id="EC7::DM|U|2" days="100000" start="251" weeks="1" room="B40"/>
+  <class id="EC7::Eng. Usa.|U|1" days="010000" start="179" weeks="1" room="B18"/>
+  <class id="EC7::Eng. Usa.|U|2" days="000100" start="156" weeks="1" room="B10"/>
+  <class id="EC7::IA I|G1|1" days="000100" start="130" weeks="1" room="B20"/>
+  <class id="EC7::IA I|G2|1" days="010000" start="219" weeks="1" room="B40"/>
+  <class id="EC7::IA I|G1|2" days="000010" start="219" weeks="1" room="B20"/>
+  <class id="EC7::IA I|G2|2" days="100000" start="219" weeks="1" room="B40"/>
+  <class id="EC7::Psic. Aplic. Org.|U|1" days="100000" start="199" weeks="1" room="B31"/>
+  <class id="EC7::SE II|G1|1" days="000010" start="156" weeks="1" room="B24"/>
+  <class id="EC7::SE II|G2|1" days="000100" start="219" weeks="1" room="B24"/>
+  <class id="EC7::SE II|G1|2" days="010000" start="199" weeks="1" room="B24"/>
+  <class id="EC7::SE II|G2|2" days="001000" start="179" weeks="1" room="B24"/>
+  <class id="EC8::Otimi. I|U|1" days="001000" start="189" weeks="1" room="B18"/>
+  <class id="EC8::Otimi. I|U|2" days="000010" start="189" weeks="1" room="B31"/>
+  <class id="EC8::TEES. DBF|U|1" days="001000" start="166" weeks="1" room="B47"/>
+  <class id="EC8::TEES. DBF|U|2" days="010000" start="241" weeks="1" room="B20"/>
+  <class id="EC9::MP-EC|U|1" days="100000" start="189" weeks="1" room="B10"/>
+  <class id="EC9::OE-EP|U|1" days="000010" start="189" weeks="1" room="B39"/>
+  <class id="EC9::TCCI-EP|U|1" days="000100" start="179" weeks="1" room="B37"/>
+</solution>
