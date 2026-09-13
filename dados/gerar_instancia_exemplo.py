@@ -121,7 +121,7 @@ def main():
     # -------------------------------------------------------- restrições
     w("  <distributions>")
     for turma, ids in aulas_por_turma.items():
-        w(f'    <!-- coorte {turma}: aulas da turma nao se sobrepoem -->')
+        w(f'    <!-- coorte {turma}: aulas da turma não se sobrepõem -->')
         w('    <distribution type="NotOverlap" required="true">')
         for a in ids:
             w(f'      <class id="{a}"/>')

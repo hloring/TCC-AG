@@ -1,6 +1,6 @@
 # Fundamentação científica do AG-TUPC
 
-Documento que justifica cada decisão de projeto do código (Python e Java) contra
+Documento que justifica cada decisão de projeto do código contra
 a literatura. A numeração das seções acompanha a ordem de execução: formulação →
 formato de dados → representação → operadores → função objetivo → protocolo
 experimental.
@@ -18,7 +18,7 @@ disponibilidades pré-atribuídas, e Cooper e Kingston (1996) estenderam o
 resultado a variantes que cobrem essencialmente todas as formulações
 universitárias práticas. Isso justifica o recurso a metaheurísticas em vez de
 métodos exatos: para instâncias reais o espaço de busca é intratável
-(na instância de exemplo deste repositório, ≈10⁵⁰ combinações com apenas 29
+(na instância de exemplo deste repositório, ≈10⁴⁴ combinações com apenas 29
 aulas).
 
 O levantamento de Lewis (2008) classifica as metaheurísticas para timetabling em
@@ -49,8 +49,8 @@ metodológicos:
 
 O relatório pós-competição de Müller, Rudová e Müllerová (2024, *Journal of
 Scheduling*) descreve as instâncias reais e os resultados dos finalistas, e serve
-de referência para a ordem de grandeza esperada. O solver de referência
-(UniTime) é descrito em Müller e Rudová (2020/2022).
+de referência para a ordem de grandeza esperada. O sistema de referência
+(UniTime), do qual a competição deriva, é descrito em Müller e Rudová (2016).
 
 Detalhes de implementação decorrentes da especificação, todos verificados na
 suíte de testes:
@@ -58,8 +58,8 @@ suíte de testes:
 | Item | Fórmula do artigo (§3) | Onde está no código |
 |---|---|---|
 | Sobreposição temporal | interseção simultânea em dias, semanas e slots | `OpcaoTempo.sobrepoe` |
-| `first(x)` do Precedence | menor índice de bit não nulo | `primeiro_bit` / `Bits.primeiro` |
-| `MergeBlocks` | fusão recursiva de blocos a menos de S slots | `_blocos` / `Restricoes.mergeBlocks` |
+| `first(x)` do Precedence | menor índice de bit não nulo | `primeiro_bit` |
+| `MergeBlocks` | fusão recursiva de blocos a menos de S slots | `_blocos` |
 | Penalidade binarizável | `penalty × nº de pares violados` | `Avaliador.custo` |
 | Penalidade agregada | `(penalty × Σ excedentes) / nrWeeks`, divisão inteira ao final | `divide_por_semanas` |
 
@@ -88,8 +88,8 @@ torna a decodificação O(1) por gene e dispensa heurística de construção.
 ### 3.2 Restrição de domínio em vez de penalização
 
 Restrições **unárias** — tempo permitido, sala permitida, sala disponível
-naquele horário — são eliminadas na construção de D_i (`construir_dominios` /
-`Instancia.construirDominios`), não penalizadas na aptidão. Michalewicz (1996,
+naquele horário — são eliminadas na construção de D_i (`construir_dominios`),
+não penalizadas na aptidão. Michalewicz (1996,
 cap. 15) e Coello Coello (2002, §3.2) classificam essa estratégia como
 *preserving feasibility of solutions*: quando a restrição é local a um único
 gene e o conjunto viável desse gene é enumerável, restringir o domínio é
@@ -118,7 +118,7 @@ portanto não podem ser eliminadas por domínio:
 | Seleção | Torneio, k = 3 | Independe da escala da aptidão. Isso é essencial aqui: o termo `M·H(x)` gera valores de magnitudes muito diferentes entre indivíduos viáveis e inviáveis, o que colapsaria a pressão seletiva sob roleta. Análise comparativa dos esquemas em Goldberg e Deb (1991). |
 | Cruzamento | Uniforme, p = 0,5 por gene | Syswerda (1989). A codificação não tem estrutura posicional: genes adjacentes no vetor não são aulas relacionadas, logo blocos contíguos não são *building blocks* e o cruzamento de 1 ou 2 pontos não tem vantagem teórica. O cruzamento uniforme maximiza a mistura. |
 | Mutação | Reamostragem uniforme em D_i, taxa 1/n por gene | Preserva a viabilidade unária por construção (§3.2). A taxa 1/n é o padrão recomendado para codificações de comprimento n (Mühlenbein, 1992; Bäck, 1993). A implementação sorteia em `{0,…,|D_i|−2}` e desloca, garantindo mudança efetiva do alelo. |
-| Framework (Python) | DEAP | Fortin et al. (2012), *JMLR* 13:2171–2175. A versão Java é uma reimplementação autocontida com os mesmos operadores. |
+| Framework | DEAP | Fortin et al. (2012), *JMLR* 13:2171–2175. A seleção por torneio é implementada no próprio módulo, e não pelo `selTournament` do DEAP, por uma razão de reprodutibilidade explicada em `HISTORICO.md` §4.1. |
 
 ## 5. Função objetivo
 
@@ -164,7 +164,7 @@ técnicas.
 A alternativa **sem parâmetro** são as regras de viabilidade de Deb (2000):
 comparar dois indivíduos por (i) viável antes de inviável, (ii) entre inviáveis,
 menor violação, (iii) entre viáveis, menor objetivo. Está implementada
-(`chave_deb` / `comparaDeb`) para comparação empírica no capítulo de resultados —
+(`Avaliador.chave_deb`) para comparação empírica no capítulo de resultados —
 com seleção por torneio, ela é substituível diretamente no operador.
 
 ### 5.3 O critério `student` da ITC
@@ -187,18 +187,35 @@ avaliações** (população × gerações). Referências de método: Barr et al.
 *Journal of Heuristics* 1:9–32; e Rossi-Doria et al. (2003), que comparam
 metaheurísticas sobre timetabling sob orçamento controlado.
 
-A semente é parâmetro explícito em ambas as implementações
-(`ConfigAG.semente` / `Config.semente`), garantindo reprodutibilidade.
+A semente é parâmetro explícito (`ConfigAG.semente`), garantindo
+reprodutibilidade: duas
+execuções com a mesma semente produzem exatamente o mesmo resultado. Para isso,
+**todo** sorteio precisa passar pelo gerador semeado — inclusive o da seleção.
+Por esse motivo a seleção por torneio é implementada no próprio módulo
+(`AGTimetabling._torneio`) em vez de reaproveitar `deap.tools.selTournament`,
+que sorteia pelo módulo `random` global e não é alcançado pela semente da
+configuração (ver `HISTORICO.md`, §4.1).
+
+**Rastreabilidade dos resultados.** Reprodutibilidade exige mais que a semente:
+exige que o resultado sobreviva à execução seguinte. Por isso cada execução —
+tanto de `ag_tupc.main` quanto de `experimento.py` — grava
+seus artefatos num diretório versionado próprio
+(`resultados/<instância>_versao_<n>/`), contendo a solução, a curva de
+convergência, o resumo dos parâmetros e do custo decomposto, os metadados de
+ambiente e a transcrição do terminal. O número de versão é o menor ainda livre,
+de modo que nenhuma execução sobrescreve outra e a série completa de tentativas
+fica disponível para o capítulo de resultados. É a recomendação explícita de
+Barr et al. (1995) quanto ao registro de experimentos computacionais:
+relatar não só o melhor valor, mas as condições e a dispersão que o produziram.
 
 ## 7. Validação da implementação
 
-`testes.py` e `Testes.java` contêm o mesmo conjunto de 40 casos, cada um
-reproduzindo uma fórmula da §3.5 da especificação (incluindo os casos-limite:
-`SameTime` com durações diferentes, `SameDays` por inclusão de subconjunto,
-`Precedence` comparando semana antes de dia, `MergeBlocks` no limiar S,
-`SameAttendees` com tempo de deslocamento exatamente igual à lacuna). As duas
-suítes produzem valores idênticos, incluindo o fator M estimado — evidência de
-equivalência funcional entre as implementações Python e Java.
+`testes.py` contém 48 casos, cada um reproduzindo uma fórmula da §3.5 da
+especificação, incluindo os casos-limite: `SameTime` com durações diferentes,
+`SameDays` por inclusão de subconjunto, `Precedence` comparando semana antes de
+dia, `MergeBlocks` no limiar S, e `SameAttendees` com tempo de deslocamento
+exatamente igual à lacuna. A suíte cobre ainda a leitura da instância, a poda de
+domínio e o cálculo da ociosidade, e verifica o fator de dominância M estimado.
 
 ---
 

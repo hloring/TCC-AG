@@ -22,6 +22,18 @@ Escolhas de projeto e sua fundamentação
   o valor padrão recomendado para codificações de comprimento n
   (Mühlenbein, 1992; Bäck, 1993).
 * **Framework.** DEAP (Fortin et al., 2012, JMLR 13:2171–2175).
+
+Reprodutibilidade
+-----------------
+Todo sorteio do algoritmo passa por `self.rng`, um `random.Random` próprio,
+semeado por `ConfigAG.semente`. Em particular, a seleção por torneio é
+implementada aqui (`_torneio`) em vez de reaproveitar `deap.tools.selTournament`:
+o operador do DEAP sorteia pelo módulo `random` **global**, que a semente da
+configuração não alcança, de modo que duas execuções com a mesma semente
+produziriam resultados diferentes. Com a implementação própria, a execução é
+determinística dada a semente, como exige o protocolo experimental
+(ver `FUNDAMENTACAO.md`, §6). O operador é o mesmo do DEAP: `k` sorteios com
+reposição de `tournsize` candidatos, vencendo o de melhor aptidão.
 """
 
 from __future__ import annotations
@@ -83,6 +95,23 @@ class AGTimetabling:
                 a[i], b[i] = b[i], a[i]
         return a, b
 
+    def _torneio(self, pop, k):
+        """Seleção por torneio (Goldberg e Deb, 1991), sorteando em `self.rng`.
+
+        Equivalente a `deap.tools.selTournament`, mas sem depender do módulo
+        `random` global — que a semente da configuração não alcança e que, por
+        isso, tornaria a execução irreprodutível.
+        """
+        escolhidos = []
+        for _ in range(k):
+            melhor = self.rng.choice(pop)
+            for _ in range(self.cfg.torneio - 1):
+                c = self.rng.choice(pop)
+                if c.fitness.values[0] < melhor.fitness.values[0]:
+                    melhor = c
+            escolhidos.append(melhor)
+        return escolhidos
+
     def _montar_toolbox(self):
         tb = base.Toolbox()
         tb.register("individuo", self._gerar_individuo)
@@ -90,7 +119,7 @@ class AGTimetabling:
         tb.register("evaluate", self.av.avaliar)
         tb.register("mate", self._cruzar)
         tb.register("mutate", self._mutar)
-        tb.register("select", tools.selTournament, tournsize=self.cfg.torneio)
+        tb.register("select", self._torneio)
         return tb
 
     # ------------------------------------------------------------------ laço

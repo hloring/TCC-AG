@@ -14,7 +14,7 @@ def montar_solucao(
     av: Avaliador,
     individuo,
     tempo_execucao: float,
-    tecnica: str = "Algoritmo Genetico (DEAP)",
+    tecnica: str = "Algoritmo Genético (DEAP)",
     autor: str = "",
     instituicao: str = "CEFET-MG",
     pais: str = "BR",

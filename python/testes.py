@@ -125,9 +125,9 @@ checa(
 checa(v("MaxBreaks", (2, 5), mesma_seg) == 0, "MaxBreaks(2,5): 3 blocos <= R+1")
 checa(v("MaxBreaks", (1, 5), mesma_seg) == 1, "MaxBreaks(1,5): 1 intervalo excedente")
 checa(v("MaxBreaks", (0, 5), mesma_seg) == 2, "MaxBreaks(0,5): 2 intervalos excedentes")
-checa(v("MaxBreaks", (0, 15), mesma_seg) == 0, "MaxBreaks(0,15): lacunas de 10 nao contam como intervalo")
+checa(v("MaxBreaks", (0, 15), mesma_seg) == 0, "MaxBreaks(0,15): lacunas de 10 não contam como intervalo")
 checa(v("MaxBlock", (25, 5), mesma_seg) == 0, "MaxBlock(25,5): blocos de 10 slots")
-checa(v("MaxBlock", (25, 15), mesma_seg) == 1, "MaxBlock(25,15): bloco unico de 50 slots excede 25")
+checa(v("MaxBlock", (25, 15), mesma_seg) == 1, "MaxBlock(25,15): bloco único de 50 slots excede 25")
 checa(
     v("MaxBlock", (15, 25), [al("1000000", 90, 10), al("1000000", 105, 10)]) == 1,
     "MaxBlock(15,25): bloco de 25 slots excede 15",
@@ -174,7 +174,7 @@ checa(av2.ociosidade(manual2) == 0, "lacuna de 3 slots é intervalo regular, nã
 rng = random.Random(1)
 ind = [rng.randrange(len(d)) for d in dom]
 c = av.custo(ind)
-checa(c.ociosidade >= 0 and c.duras >= 0, f"custo de indivíduo aleatório: {c}")
+checa(c.ociosidade >= 0 and c.total_rigidas >= 0, f"custo de indivíduo aleatório: {c}")
 checa(av.M > 0, f"fator de dominância estimado M = {av.M:.0f}")
 
 print()

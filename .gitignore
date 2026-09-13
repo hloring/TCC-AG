@@ -1,0 +1,9 @@
+# saídas das execuções (cada uma em pasta própria; ver README)
+resultados/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE
+.idea/

@@ -183,16 +183,14 @@ def violacoes(r: Restricao, atribs: list[Alelo], inst: Instancia) -> int:
     pelo Precedence).
     """
     if r.tipo in _BINARIOS:
-        pred, ordenado = _BINARIOS[r.tipo]
+        # O predicado sempre recebe o par na ordem de declaração (i < j), o que já
+        # atende aos tipos sensíveis à ordem — Precedence é o único deles.
+        pred, _sensivel_a_ordem = _BINARIOS[r.tipo]
         n = len(atribs)
         v = 0
         for i in range(n):
             for j in range(i + 1, n):
-                if ordenado:
-                    ok = pred(atribs[i], atribs[j], inst, r.parametros)
-                else:
-                    ok = pred(atribs[i], atribs[j], inst, r.parametros)
-                if not ok:
+                if not pred(atribs[i], atribs[j], inst, r.parametros):
                     v += 1
         return v
 

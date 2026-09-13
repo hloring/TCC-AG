@@ -71,18 +71,18 @@ class Custo:
     penal_sala: int = 0
     penal_distribuicao: int = 0
 
-
     @property
     def suave(self) -> int:
         return self.penal_tempo + self.penal_sala + self.penal_distribuicao
 
     @property
-    def duras(self) -> int:
+    def total_rigidas(self) -> int:
+        """Violações rígidas de distribuição + conflitos de sala."""
         return self.violacoes_rigidas + self.conflitos_sala
 
     def __str__(self) -> str:
         return (
-            f"ocio={self.ociosidade} duras={self.duras} "
+            f"ocio={self.ociosidade} rígidas={self.total_rigidas} "
             f"(dist={self.violacoes_rigidas} sala={self.conflitos_sala}) "
             f"suave={self.suave} (t={self.penal_tempo} s={self.penal_sala} "
             f"d={self.penal_distribuicao})"
@@ -215,7 +215,7 @@ class Avaliador:
             + i.peso_sala * c.penal_sala
             + i.peso_distribuicao * c.penal_distribuicao
         )
-        return self.params.peso_ociosidade * c.ociosidade + self.M * c.duras + suave
+        return self.params.peso_ociosidade * c.ociosidade + self.M * c.total_rigidas + suave
 
     def avaliar(self, ind) -> tuple[float]:
         """Interface esperada pelo DEAP: devolve tupla."""
@@ -235,7 +235,7 @@ class Avaliador:
             + i.peso_sala * c.penal_sala
             + i.peso_distribuicao * c.penal_distribuicao
         )
-        return (c.duras, obj if c.duras == 0 else float(c.duras))
+        return (c.total_rigidas, obj if c.total_rigidas == 0 else float(c.total_rigidas))
 
 
 def coortes_de_estudantes(inst: Instancia) -> dict[str, list[str]]:

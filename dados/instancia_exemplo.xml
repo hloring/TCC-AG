@@ -588,7 +588,7 @@
     </course>
   </courses>
   <distributions>
-    <!-- coorte EC1: aulas da turma nao se sobrepoem -->
+    <!-- coorte EC1: aulas da turma não se sobrepõem -->
     <distribution type="NotOverlap" required="true">
       <class id="EC1_CFVR_1"/>
       <class id="EC1_CFVR_2"/>
@@ -597,7 +597,7 @@
       <class id="EC1_IEC_1"/>
       <class id="EC1_MC_1"/>
     </distribution>
-    <!-- coorte EC3: aulas da turma nao se sobrepoem -->
+    <!-- coorte EC3: aulas da turma não se sobrepõem -->
     <distribution type="NotOverlap" required="true">
       <class id="EC3_AOCI_1"/>
       <class id="EC3_AOCI_2"/>
@@ -607,7 +607,7 @@
       <class id="EC3_FM_1"/>
       <class id="EC3_FM_2"/>
     </distribution>
-    <!-- coorte EC5: aulas da turma nao se sobrepoem -->
+    <!-- coorte EC5: aulas da turma não se sobrepõem -->
     <distribution type="NotOverlap" required="true">
       <class id="EC5_AEDII_1"/>
       <class id="EC5_AEDII_2"/>
@@ -618,7 +618,7 @@
       <class id="EC5_ESI_1"/>
       <class id="EC5_ESI_2"/>
     </distribution>
-    <!-- coorte EC7: aulas da turma nao se sobrepoem -->
+    <!-- coorte EC7: aulas da turma não se sobrepõem -->
     <distribution type="NotOverlap" required="true">
       <class id="EC7_IA_1"/>
       <class id="EC7_IA_2"/>
