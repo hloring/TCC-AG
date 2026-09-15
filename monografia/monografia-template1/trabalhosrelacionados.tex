@@ -1,0 +1,111 @@
+A investigação de meta-heurísticas híbridas para o PHCU consolidou-se ao longo da última década. Nesta seção, apresentam-se trabalhos correlatos (ou relacionados) ao tema, descritos de forma comparável, com ênfase nas instâncias utilizadas, nas escolhas metodológicas e nas limitações, de modo a situar as abordagens híbridas consideradas neste estudo.
+
+\subsection*{Al-Milli (2011)}
+\citeonline{Milli2011} propôs um método em duas fases, com AG para
+otimização global e SA como busca local para refinamento. O algoritmo foi
+implementado em C++ e avaliado em onze instâncias de \textit{benchmark}
+(\textit{small}, \textit{medium} e \textit{large}), sendo comparado a quatro
+métodos da literatura. Os autores relataram obtenção de grades viáveis em todas as instâncias e penalidades competitivas, com melhor desempenho em parte das instâncias \textit{small} e \textit{medium}, sugerindo que a hibridização pode superar o uso isolado das técnicas.
+
+\subsection*{Ferreira (2015)}
+\citeonline{Ferreira2015} desenvolveu, por meio de uma interface web, um
+sistema de geração automática de grades para o CEFET-MG Campus Timóteo,
+adaptando o trabalho de Thanh (2007 apud FERREIRA, 2015). O método combinava um AG com uma
+heurística construtiva responsável pela alocação inicial das aulas. A
+heurística modelava a montagem da grade como a busca pelo menor caminho em
+um grafo, escolhendo iterativamente a alocação de menor interferência sobre
+as demais. O sistema permitia definir indisponibilidades e preferências
+para a maioria dos recursos. Os resultados indicaram convergência rápida
+para soluções viáveis e redução significativa do tempo de confecção em
+comparação ao processo manual. Como limitação, o sistema priorizava
+restrições fortes e não tratava restrições fracas essenciais ao uso real,
+como a minimização de janelas.
+
+\subsection*{Oliveira (2016)}
+\citeonline{Oliveira2016} deu continuidade ao trabalho anterior, originando
+uma nova versão do sistema (PHI~2). O autor conduziu entrevistas não
+estruturadas com atores envolvidos na elaboração da grade para identificar
+e ponderar restrições fracas relevantes ao contexto institucional. Em
+seguida, modificou o núcleo do sistema de \citeonline{Ferreira2015} em três
+frentes: (i) nova função objetivo configurável pelo usuário, permitindo
+ajuste de pesos e restrições; (ii) novos operadores de mutação voltados à
+redução de janelas; e (iii) ajustes na heurística construtiva e inclusão
+de uma heurística de melhoramento para garantir, ao menos, um ótimo local.
+Os experimentos apresentaram resultados satisfatórios e tempo de execução
+razoável. Permaneceram como limitações a ausência de testes no cenário completo e atualizado da instituição, o não tratamento de choques entre disciplinas de períodos adjacentes (por exemplo, alunos fora de fluxo) e o elevado tempo de execução em configurações maiores do AG.
+
+\subsection*{Arias-Osorio e Mora-Esquivel (2020)}
+\citeonline{Arias-Osorio2020} abordaram o \textit{University Course Timetabling Problem}
+(PHCU), aplicado ao programa de Engenharia Industrial da
+\textit{Universidad Industrial de Santander} (Colômbia). Inicialmente, os
+autores propuseram um modelo de Programação Linear Inteira Mista (PLIM) para
+dimensionar o problema e formalizar as restrições. Em seguida, projetaram o
+HGATS (\textit{Hybrid Genetic Algorithm Tabu Search}), que combina a
+diversificação do \textit{Genetic Algorithm} com a intensificação do
+\textit{Tabu Search}.
+
+A \textit{Tabu Search} empregou estruturas de vizinhança N1 e N2, lista tabu
+de tamanho variável e vizinhança variável, complementada pela heurística de
+estabilidade de salas (\textit{Room Stability}). O algoritmo foi
+implementado em Matlab R2017a, com ajuste de sete parâmetros por
+delineamento fatorial fracionário $2^{k-3}$ com cinco réplicas. A validação
+utilizou dados dos períodos acadêmicos 2018-1 e 2018-2, obtendo soluções
+factíveis (aptidão inferior a 1000) em tempo computacional inferior a 1800
+segundos.
+
+Como limitação, a abordagem é fortemente dependente de calibração de
+parâmetros e da função de avaliação definida para o contexto institucional.
+Neste trabalho, a estrutura AG + TS será considerada por ser um arranjo
+híbrido representativo que permite comparar, sob as mesmas restrições e
+métricas, o ganho de intensificação provido pela TS em relação a outras
+combinações híbridas.
+
+\subsection*{Muklason (2024)}
+\citeonline{Muklason2024} propuseram uma hiper-heurística que hibridiza
+\textit{Simulated Annealing} e \textit{Tabu Search}, com o objetivo de
+reduzir a necessidade de ajuste fino de parâmetros para diferentes
+conjuntos de dados. O SA controlava a aceitação (incluindo \textit{reheating}),
+enquanto a TS evitava revisitas por meio de lista tabu. O método selecionava
+heurísticas de baixo nível (\textit{swap} e \textit{move}) por roleta
+adaptativa e mantinha uma lista tabu também para as próprias heurísticas.
+O algoritmo foi avaliado no conjunto de instâncias Socha, respeitando
+limites de tempo por instância (90~s, 900~s e 9000~s). Os autores relataram
+segunda colocação entre dez métodos comparados e melhor solução em seis das
+onze instâncias. Como limitação, apontaram o uso restrito de heurísticas de
+baixo nível, sugerindo ampliá-las em trabalhos futuros.
+
+\subsection*{Síntese comparativa e lacuna}
+Os trabalhos revisados indicam que a hibridização tende a ser vantajosa, mas
+as comparações na literatura nem sempre são diretamente transferíveis entre
+si, pois variam em (i) conjunto de restrições, (ii) critérios de avaliação
+e pesos, (iii) estratégias de viabilidade e (iv) orçamento computacional
+(tempo/iterações). Além disso, parte dos resultados é obtida em
+\textit{benchmarks}, enquanto aplicações institucionais frequentemente
+consideram restrições específicas e objetivos distintos.
+
+Diante disso, a contribuição deste trabalho é realizar uma comparação
+controlada, no mesmo contexto institucional e sob o mesmo conjunto de
+restrições e métricas, entre dois arranjos híbridos representativos: AG +
+TS e SA + TS. Essa comparação é conduzida com orçamento computacional
+padronizado e análise de desempenho que permite discutir qualidade,
+robustez e sensibilidade a parâmetros, reduzindo vieses associados a
+configurações experimentais não equivalentes.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Síntese dos trabalhos relacionados.}
+\label{tab:sintese-trabalhos}
+\begin{tabular}{p{2.8cm} p{2.8cm} p{3.2cm} p{6.0cm}}
+\hline
+\textbf{Trabalho} & \textbf{Abordagem} & \textbf{Instâncias} & \textbf{Principais pontos e limitações} \\
+\hline
+\citeonline{Milli2011} & AG + SA (duas fases) & \textit{Benchmark} (11 instâncias) & Hibridização com busca local; resultados competitivos; detalhamento de parâmetros depende da instância. \\
+\citeonline{Ferreira2015} & AG + heurística construtiva & Institucional (CEFET-MG) & Viabilidade rápida e interface prática; não trata restrições fracas essenciais (janelas). \\
+\citeonline{Oliveira2016} & Extensão do sistema anterior & Institucional (CEFET-MG) & Incorpora restrições fracas e função objetivo configurável; limitações em cenário completo, em choques entre disciplinas de períodos adjacentes (alunos fora de fluxo) e em tempo de execução. \\
+\citeonline{Arias-Osorio2020} & AG + TS (HGATS) & Institucional (UIS, 2018-1/2018-2) & Modelagem PLIM e híbrido AG+TS; bons resultados com calibração; dependência de parametrização e de métricas do contexto. \\
+\citeonline{Muklason2024} & SA + TS (hiper-heurística) & Socha (limites de tempo) & Alto desempenho em \textit{benchmark}; conjunto limitado de heurísticas de baixo nível. \\
+\hline
+\end{tabular}
+\end{table}
+

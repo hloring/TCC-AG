@@ -1,0 +1,28 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[acronym]{glossaries}
+
+% ===== DEFINIR SIGLAS =====
+\newglossaryentry{PAHC}{
+  name={PAHC},
+  description={Problema de Horários de Cursos Universitários},
+  type=\acronymtype
+}
+
+% ... outras siglas ...
+
+\begin{document}
+
+% ... capa, resumo, etc ...
+
+% ===== LISTA DE SIGLAS (ABNT recomenda) =====
+\newpage
+\printglossary[type=\acronymtype, title={LISTA DE SIGLAS}]
+
+% ===== INTRODUÇÃO =====
+
+\gls{PAHC}
+
+\end{document}

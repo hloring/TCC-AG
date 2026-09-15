@@ -1,0 +1,84 @@
+\section{Visão geral da metodologia}
+\label{sec:metodologia-visao-geral}
+
+Esta pesquisa propõe resolver o Problema de Horários de Cursos Universitários (PHCU) por meio de duas abordagens meta-heurísticas híbridas (AG+TS e SA+TS), avaliadas em instâncias reais do curso de Engenharia de Computação do CEFET-MG \textit{Campus} Timóteo. A metodologia está organizada em: (i) modelagem matemática e caracterização das restrições; (ii) representação de soluções e função de avaliação; (iii) implementação dos algoritmos híbridos; (iv) métricas de avaliação; (v) calibração de parâmetros; (vi) execução dos experimentos computacionais; (vii) comparação e análise dos resultados; e (viii) aspectos de dados e ética.
+
+\section{Modelagem matemática e caracterização do PHCU}
+\label{sec:modelagem-matematica}
+
+O PHCU será formalizado como um modelo de Programação Linear Inteira Mista (PLIM), com variáveis binárias de decisão para a alocação de cada aula a uma tupla (sala, dia, horário), seguindo a estrutura de \cite{Arias-Osorio2020}. Observa-se que, caso todas as variáveis de decisão sejam binárias, o modelo se caracteriza mais estritamente como um problema de Programação Inteira Binária (0--1); mantém-se aqui a nomenclatura PLIM por consistência com a referência adotada. O PLIM será empregado como referência de modelagem e documentação das restrições; quando viável, instâncias reduzidas poderão ser resolvidas para validação do modelo. Nesta etapa, as restrições do curso serão levantadas e validadas junto à coordenação, sendo classificadas em:
+
+\begin{itemize}
+  \item \textbf{Restrições fortes (obrigatórias):} inviabilizam a solução quando violadas (por exemplo, conflitos de turma/professor, indisponibilidades e limites físicos de salas).
+  \item \textbf{Restrições fracas (preferências):} são desejáveis, mas podem ser violadas mediante penalização (por exemplo, janelas, distribuição de carga horária e preferências de turno).
+\end{itemize}
+
+As restrições fracas serão incorporadas à função-objetivo por meio de penalização ponderada. Os pesos de penalização serão definidos em conjunto com a coordenação e poderão ser ajustados na fase de calibração, visando representar a importância relativa das preferências.
+
+A verificação de cada restrição será operacionalizada por uma função de checagem dedicada. A título ilustrativo: \textit{conflito de professor} (contagem de aulas simultâneas de um mesmo docente); \textit{capacidade de sala} (número de alunos $>$ capacidade); \textit{janelas} (número de intervalos vazios entre aulas, por turma e por dia); \textit{distribuição de carga} (aulas de uma mesma disciplina no mesmo dia). O levantamento inicial contemplará entre cinco e dez restrições fortes e igual número de fracas, cada uma com sua respectiva métrica de violação.
+
+\section{Representação de soluções e função de avaliação}
+\label{sec:representacao-e-avaliacao}
+
+As soluções serão representadas como uma grade de horários que associa cada aula a um \textit{slot} (dia, horário) e a uma sala. A função de avaliação (\textit{fitness}) será calculada a partir de: (i) penalizações por violações de restrições fortes (com penalidade suficientemente alta para desincentivar inviabilidade) e (ii) penalizações ponderadas por violações de restrições fracas.
+A factibilidade será priorizada por meio de geração construtiva de soluções factíveis seguida de intensificação local, recorrendo à penalização escalonada apenas quando o reparo não for viável, em linha com abordagens em dois estágios da literatura \cite{Almeida2023,Steiner2025}. A penalização de restrições fortes será normalizada de modo a manter sua ordem de grandeza acima do somatório de violações fracas, evitando que soluções inviáveis dominem soluções factíveis de baixa qualidade.
+
+
+\section{Implementação dos algoritmos híbridos}
+\label{sec:implementacao-algoritmos}
+Os dois híbridos serão implementados em Python, com integração manual dos componentes, sem bibliotecas pré-construídas de hibridização. As soluções serão geradas e aprimoradas por operadores de realocação (por exemplo, troca de \textit{slots} entre aulas e troca de salas), respeitando, sempre que possível, as restrições fortes.
+
+Como referência de comparação (\textit{baseline}), serão também avaliados os algoritmos AG e SA em suas versões puras (sem \textit{Tabu Search}) e a grade atual elaborada manualmente pela instituição, permitindo isolar o ganho atribuível à hibridização.
+
+
+\subsection{AG+TS}
+
+O AG atuará como mecanismo de diversificação, e a Busca Tabu (\textit{Tabu Search}) atuará como mecanismo de intensificação sobre os melhores indivíduos de cada geração, seguindo a ideia geral de hibridização discutida na literatura \cite{Abdullah2012,Arias-Osorio2020}. Serão definidos: (i) operador(es) de cruzamento e mutação compatíveis com a representação; (ii) estratégia de seleção; e (iii) critérios de parada (número de gerações e/ou estagnação).
+
+\subsection{SA+TS}
+
+O SA conduzirá a busca principal e a Busca Tabu será acionada em etapas de intensificação, conforme \citeonline{Muklason2024}. Serão definidos: (i) esquema de resfriamento (temperatura inicial e coeficiente); (ii) iterações por nível de temperatura; (iii) vizinhança e critério de aceitação; e (iv) momentos de acionamento da TS (por exemplo, após estagnação ou em intervalos fixos).
+
+\subsection{Busca Tabu (componente comum)}
+\label{sec:tabu-comum}
+
+A TS utilizará uma lista tabu para impedir reversões imediatas de movimentos e favorecer exploração do espaço de busca. Serão especificados: (i) estrutura e tamanho da lista tabu; (ii) critério de aspiração (por exemplo, permitir movimento tabu se gerar solução melhor que a melhor global); e (iii) critérios de parada por iterações e/ou estagnação.
+
+\section{Métricas de avaliação}
+\label{sec:metricas-comparacao}
+
+Serão adotadas as seguintes métricas \cite{Abdipoor2023}:
+
+\begin{itemize}
+  \item \textbf{Valor final da função-objetivo} (fitness);
+  \item \textbf{Tempo computacional} (em segundos);
+  \item \textbf{Taxa de violação de restrições fracas} (percentual de preferências não atendidas).
+\end{itemize}
+
+Além disso, para cada métrica serão reportados, no mínimo, melhor valor, média e desvio padrão ao longo das execuções independentes.
+
+\section{Calibração de parâmetros}
+\label{sec:calibracao}
+A calibração empregará planejamento fatorial fracionário, dado o número de fatores por híbrido, à semelhança do delineamento adotado por \citeonline{Arias-Osorio2020}. Para o AG+TS, serão considerados, inicialmente: tamanho da população, taxas de cruzamento e mutação, número de gerações e tamanho da lista tabu. Para o SA+TS, serão considerados, inicialmente: temperatura inicial, coeficiente de resfriamento, iterações por nível de temperatura e tamanho da lista tabu.
+
+Os níveis de cada fator serão definidos por testes piloto e pela literatura, limitando-se o número de combinações e o tempo por execução para manter o custo computacional viável. O critério de seleção priorizará o melhor \textit{fitness} médio sob tempo aceitável.
+
+
+\section{Execução dos experimentos computacionais}
+\label{sec:experimentos-computacionais}
+Os experimentos serão executados sobre instâncias reais do curso de Engenharia de Computação do CEFET-MG \textit{Campus} Timóteo. Para evitar viés na comparação, ambos os híbridos serão executados sob o mesmo orçamento (mesmo limite de tempo ou mesmo número de avaliações da função-objetivo por instância), prática adotada em estudos correlatos \cite{Muklason2024,Hafsa2025}. Serão realizadas trinta execuções independentes por configuração e instância, em ambiente computacional padronizado (hardware e software descritos no relatório final).
+
+Cada instância corresponde a um semestre letivo do curso e é composta por disciplinas, docentes, salas e \textit{slots} (dia, horário); serão delimitados os períodos/cenários considerados e o número de instâncias a serem geradas.
+
+A reprodutibilidade será assegurada por: controle de sementes aleatórias, versionamento do código, registro dos parâmetros de cada execução e exportação dos resultados em formato estruturado (CSV/JSON), além do armazenamento das instâncias utilizadas.
+
+
+\section{Comparação e análise dos resultados}
+\label{sec:comparacao-resultados}
+
+As abordagens serão comparadas com base nas métricas da Seção~\ref{sec:metricas-comparacao}. Além da análise descritiva (médias, dispersão e gráficos), será utilizado um teste estatístico não paramétrico (por exemplo, Wilcoxon pareado) para comparar o desempenho entre AG+TS e SA+TS por instância, adotando-se nível de significância de 5\% (\(\alpha = 0{,}05\)).
+
+\section{Aspectos de dados e ética}
+\label{sec:etica-dados}
+
+Os dados utilizados (por exemplo, identificação de turmas e docentes) serão tratados de forma a evitar exposição de informações sensíveis no texto final, com anonimização quando necessário. As regras e preferências coletadas junto à coordenação serão documentadas para garantir rastreabilidade do processo de modelagem.

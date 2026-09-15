@@ -1,0 +1,126 @@
+\section{Problema de Horários de Cursos Universitários (PHCU)}
+O Problema de Horários de Cursos Universitários (PHCU) consiste em atribuir um conjunto de eventos (aulas) a combinações de horários e salas, de modo a respeitar um conjunto de restrições \cite{Chen2021}. Trata-se de um problema combinatório classificado como NP-difícil (\textit{NP-hard}), ou seja, não pode ser resolvido de forma exata em tempo polinomial. Isso ocorre porque o espaço de busca cresce exponencialmente com o tamanho da instância, o que torna inviável o emprego de métodos exatos em problemas de grande porte \cite{Abdipoor2023}.
+
+Embora a formulação do PHCU varie entre instituições, em geral a instância
+é definida por (i) um conjunto de turmas e componentes curriculares, (ii)
+recursos associados (docentes, salas e, eventualmente, laboratórios e
+salas especiais), e (iii) uma discretização temporal (dias e horários). No
+contexto desta monografia, a variante considerada, bem como o conjunto completo de
+restrições e dados institucionais, são detalhados no capítulo de
+metodologia, de forma a explicitar as suposições que orientam a modelagem e
+as comparações experimentais.
+
+\section{Restrições fortes e fracas}
+As restrições do PHCU costumam ser divididas em duas categorias. As
+restrições fortes (\textit{hard constraints}) são de cumprimento
+obrigatório e determinam a viabilidade da solução; assim, uma grade que
+viole qualquer uma delas é considerada inválida. As restrições fracas
+(\textit{soft constraints}) são opcionais e quantificam a qualidade da
+solução, por exemplo, ao penalizar janelas na agenda de alunos e
+professores \cite{Abdipoor2023}.
+
+Em termos práticos, restrições fortes frequentemente incluem:
+\begin{itemize}
+    \item impossibilidade de um docente ministrar duas aulas simultâneas;
+    \item impossibilidade de uma turma estar em duas aulas simultâneas;
+    \item impossibilidade de uma sala receber mais de uma aula no mesmo
+    horário;
+    \item atendimento a requisitos de capacidade e tipo de sala (por exemplo,
+    laboratório) quando aplicável.
+\end{itemize}
+
+Por sua vez, restrições fracas comumente contemplam:
+\begin{itemize}
+    \item minimização de janelas para turmas e docentes;
+    \item distribuição mais uniforme de aulas ao longo da semana;
+    \item preferências/indisponibilidades desejáveis (por exemplo, evitar
+    primeiros ou últimos horários quando possível).
+\end{itemize}
+
+O tratamento usual é por penalização: cada violação adiciona pontos à
+função objetivo, atribuindo-se pesos maiores às restrições fortes para
+garantir que tenham prioridade sobre as fracas \cite{Arias-Osorio2020}.
+Além da soma ponderada, a literatura também utiliza funções objetivo em
+níveis (prioridades) ou abordagens lexicográficas, nas quais a viabilidade
+(isto é, zero violações fortes) é sempre otimizada antes da melhoria de
+critérios fracos.
+
+Neste trabalho, a viabilidade (ausência de violações fortes) será tratada como
+requisito; as restrições fracas serão empregadas para comparar e ordenar
+soluções viáveis. A estratégia adotada será detalhada no capítulo de
+metodologia, juntamente com a justificativa para pesos e prioridades.
+
+Dado o crescimento do espaço de busca e a necessidade de lidar com múltiplas
+restrições, abordagens aproximativas como meta-heurísticas são amplamente
+empregadas para obter soluções de boa qualidade em tempo viável.
+
+\section{Meta-heurísticas}
+Meta-heurísticas são estruturas algorítmicas de alto nível, em geral independentes do problema, que orientam heurísticas de busca para obter soluções próximas do ótimo em tempo aceitável \cite{Chen2021}. De modo geral, podem ser agrupadas em métodos baseados em solução única (busca local, como \textit{Tabu Search} e \textit{Simulated Annealing}) e métodos baseados em população (como algoritmos evolutivos) \cite{Chen2021}. Dois conceitos são centrais: a exploração (\textit{exploration}), que diversifica a busca por novas regiões do espaço, e a intensificação (\textit{exploitation}), que refina soluções em regiões promissoras \cite{Abdipoor2023}.
+
+No PHCU, o desempenho de uma meta-heurística depende fortemente de escolhas
+específicas do problema, sobretudo: (i) a representação da solução (como a
+grade é codificada), (ii) o conjunto de operadores/movimentos de vizinhança
+(como \textit{swap} e \textit{move}), e (iii) a estratégia de tratamento de
+viabilidade (geração apenas de soluções viáveis, mecanismos de reparo ou
+penalização de violações). Assim, embora a estrutura da meta-heurística
+seja geral, os detalhes de modelagem e vizinhança são determinantes para a
+qualidade final.
+
+\section{Algoritmo Genético (AG)}
+O Algoritmo Genético (AG) é uma meta-heurística populacional inspirada na
+seleção natural \cite{Milli2011}. Cada solução candidata é codificada como
+um cromossomo (indivíduo), e o conjunto de cromossomos compõe a população.
+A cada geração, os indivíduos são avaliados por uma função de aptidão
+(\textit{fitness}) e selecionados como pais. Em seguida, aplicam-se os
+operadores de cruzamento (\textit{crossover}), que combinam características de dois pais, e de mutação, que introduz alterações aleatórias para manter
+a diversidade e evitar a convergência prematura \cite{Milli2011}. Em
+aplicações ao PHCU, uma decisão central é como garantir viabilidade: (i)
+restringindo os operadores para manter indivíduos viáveis, (ii) aplicando
+reparo após cruzamento/mutação, ou (iii) permitindo inviabilidade e
+penalizando-a fortemente na aptidão. Além disso, mecanismos como elitismo
+(preservação dos melhores indivíduos) e o balanceamento entre pressão
+seletiva e diversidade influenciam diretamente a estabilidade e a
+qualidade da convergência. A Figura~\ref{fig:algoritmo-genetico} apresenta, de forma resumida, o fluxo típico de execução do AG.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\linewidth]{fig/AlgoritmoGenetico.png}
+    \caption{Fluxograma do algoritmo genético.}
+    \label{fig:algoritmo-genetico}
+    \legend{Fonte: Adaptado de \citeonline{Milli2011}.}
+\end{figure}
+
+\FloatBarrier
+\section{Tabu Search (TS)}
+\textit{Tabu Search} (TS) é uma meta-heurística baseada em solução única
+que utiliza estruturas de memória para escapar de ótimos locais. Seu
+mecanismo central é a lista tabu, que registra soluções (ou movimentos)
+recentes e impede que sejam revisitados. Com isso, a busca pode aceitar
+movimentos não melhorantes e afastar-se de regiões já exploradas
+\cite{Muklason2024}. Na prática, o desempenho da TS depende de (i) uma vizinhança capaz de produzir melhorias factíveis, (ii) do tamanho (tempo tabu, \textit{tenure}) da lista tabu e (iii) de critérios de aspiração, que permitem quebrar tabu quando um movimento produz uma solução melhor do que a melhor conhecida.
+
+\section{Simulated Annealing (SA)}
+O \textit{Simulated Annealing} (SA) é uma meta-heurística baseada em
+solução única inspirada no processo físico de resfriamento controlado de
+metais \cite{Muklason2024}. A cada iteração, gera-se uma solução vizinha:
+se houver melhora, ela é aceita; caso contrário, pode ser aceita com base
+em um critério probabilístico (equação de Boltzmann), o que permite aceitar
+soluções piores e, assim, escapar de ótimos locais \cite{Muklason2024}. O
+esquema de temperatura controla a probabilidade de aceitação de piores
+soluções ao longo do tempo e, portanto, o compromisso entre exploração e
+intensificação. Seu desempenho depende das temperaturas inicial e final,
+do esquema de resfriamento (e de eventuais reinicializações, como o
+\textit{reheating}) e da definição da vizinhança \cite{Chen2021}.
+
+\section{Meta-heurísticas híbridas}
+Abordagens híbridas combinam duas ou mais meta-heurísticas para explorar
+vantagens complementares, tipicamente unindo a exploração global de
+métodos populacionais à intensificação local de buscas baseadas em solução
+única \cite{Chen2021}. Em geral, tais métodos produzem soluções de maior
+qualidade, embora ao custo de maior complexidade de implementação e maior
+esforço computacional \cite{Chen2021}. No PHCU, a hibridização costuma ser
+particularmente útil quando se deseja combinar (i) mecanismos robustos de
+exploração do espaço de busca e (ii) refinamento local guiado por
+vizinhanças bem definidas, mantendo o controle sobre viabilidade e sobre a
+função objetivo. Exemplos relevantes ao presente trabalho incluem o
+híbrido AG + TS \cite{Arias-Osorio2020} e o híbrido SA + TS \cite{Muklason2024}.

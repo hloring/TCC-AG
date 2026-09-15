@@ -1,0 +1,36 @@
+A construção de grades horárias é essencial para o funcionamento adequado de instituições de ensino, pois impacta diretamente a organização acadêmica e a utilização de recursos. No entanto, em muitos casos, esse processo ainda é realizado manualmente, demandando tempo e esforço e estando sujeito a erros e inconsistências. Pequenas alterações, como mudanças na disponibilidade de docentes ou de salas, podem comprometer toda a estrutura da grade e exigir retrabalho \cite{Muklason2024}.
+
+Grades mal elaboradas também podem gerar conflitos de horários, baixa utilização de recursos, sobrecarga docente e insatisfação discente. Mesmo quando as restrições obrigatórias são atendidas, a dificuldade em lidar com preferências e critérios de qualidade pode comprometer a eficiência do planejamento acadêmico \cite{Siew2024}.
+
+Esses desafios estão associados a um problema de otimização conhecido como Problema de Horários de Cursos Universitários (PHCU)\footnote{Original: \textit{University Course Timetabling Problem} (UCTP) (tradução nossa).}. O PHCU é classificado como NP-difícil, devido à sua natureza combinatória e ao crescimento exponencial do espaço de busca \cite{Abdipoor2023}.
+
+Do ponto de vista formal, o PHCU pode ser entendido como um problema de alocação multidimensional, no qual eventos (aulas) devem ser atribuídos a combinações de tempo e espaço, respeitando restrições fortes e fracas. As restrições fortes garantem a viabilidade da solução, enquanto as restrições fracas estão relacionadas à qualidade da grade gerada \cite{Abdipoor2023}.
+
+No contexto do CEFET-MG \textit{Campus} Timóteo, a criação de novos cursos e o consequente aumento no número de turmas, professores e disciplinas intensificam a complexidade da elaboração das grades de horários. Diante de recursos humanos, de tempo e espaciais limitados, a alocação eficiente desses elementos torna-se crucial para o funcionamento da instituição, reforçando a necessidade de métodos computacionais de otimização \cite{Chen2021}.
+
+No \textit{campus}, Ferreira propôs um sistema de geração automática de grade horária via interface web. A aplicação, baseada em Algoritmo Genético e heurística construtiva, atendia às restrições fortes e reduziu significativamente o tempo de confecção em relação ao método manual; contudo, deixou de atender restrições fracas essenciais ao uso real \cite{Ferreira2015}. Em seguida, Oliveira deu continuidade ao trabalho com uma nova versão do sistema, incorporando uma forma de qualificação configurável para a avaliação e ponderação das restrições fracas levantadas \cite{Oliveira2016}.
+
+Embora os trabalhos anteriores apresentem resultados promissores em termos de tempo de execução, permanecem limitações, como a ausência de testes no cenário completo e atual da instituição e o não tratamento de choques entre disciplinas de períodos adjacentes (por exemplo, alunos fora de fluxo), o que compromete sua aplicação no contexto real \cite{Oliveira2016}. Nesse cenário, abordagens mais robustas, como meta-heurísticas híbridas, tornam-se uma alternativa natural de investigação.
+
+Assim, este trabalho explora a aplicação de métodos híbridos no contexto do curso de Engenharia de Computação do CEFET-MG \textit{Campus} Timóteo, visando superar limitações identificadas em trabalhos anteriores e avaliar a viabilidade de escalabilidade para instâncias mais próximas do cenário institucional.
+
+Entre as alternativas, destacam-se combinações como Algoritmo Genético (AG) com \textit{Tabu Search} (TS) e \textit{Simulated Annealing} (SA) com TS, que têm apresentado desempenho competitivo para problemas de timetabling em diferentes cenários e instâncias \cite{Abdipoor2023}.
+
+\section{Problema}
+
+Diante das motivações apresentadas, este trabalho se orienta pela seguinte questão de pesquisa:
+
+Qual abordagem meta-heurística --- o híbrido entre Algoritmo Genético e \textit{Tabu Search} ou entre \textit{Simulated Annealing} e \textit{Tabu Search} --- apresenta maior potencial, em termos de qualidade da solução e tempo de execução, para resolver o PHCU aplicado ao curso de Engenharia de Computação do CEFET-MG?
+
+\section{Objetivos}
+
+O objetivo deste trabalho é aplicar métodos de otimização híbridos ao Problema de Horários de Cursos Universitários, no contexto do curso de Engenharia de Computação do CEFET-MG \textit{Campus} Timóteo. Além disso, busca-se comparar os resultados de ambas as abordagens, avaliando a qualidade das soluções quanto à aplicabilidade no contexto real e verificando se o tempo de execução é aceitável para uso institucional. Por fim, pretende-se que este trabalho sirva como base para uma eventual escalabilidade, de modo a abranger outros cursos da instituição.
+
+\subsection{Objetivos Específicos}
+\begin{itemize}
+    \item Modelar matematicamente o PHCU considerando as restrições fortes e fracas do curso de Engenharia de Computação do CEFET-MG \textit{Campus} Timóteo;
+    \item Implementar as abordagens híbridas AG+TS e SA+TS, incluindo o componente de \textit{Tabu Search}, adaptadas ao modelo proposto;
+    \item Definir métricas de comparação entre as abordagens, contemplando qualidade da solução, tempo computacional e taxa de violação de restrições;
+    \item Executar experimentos computacionais utilizando dados reais do curso;
+    \item Analisar estatisticamente os resultados que serão obtidos e identificar a abordagem mais adequada ao contexto investigado.
+\end{itemize}
