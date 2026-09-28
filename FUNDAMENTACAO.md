@@ -108,7 +108,8 @@ portanto não podem ser eliminadas por domínio:
 
 * restrições de distribuição rígidas (`required="true"`);
 * ocupação de sala (duas aulas na mesma sala em tempos sobrepostos);
-* restrições de distribuição suaves (`penalty="N"`).
+* restrições de distribuição suaves (`penalty="N"`), listadas para a instância
+  2026/1 na §5.4.
 
 ## 4. Operadores genéticos
 
@@ -175,6 +176,49 @@ grupos G1/G2 quando existem), o agrupamento é dado e o conflito de alunos colap
 em `NotOverlap` sobre a coorte — como o próprio artigo indica na §4.2, ao
 descrever a tradução de professores e turmas para `SameAttendees`/`NotOverlap`.
 Por isso o termo não é somado à parte. A decisão está documentada no código.
+
+### 5.4 Restrições suaves da instância 2026/1
+
+Levantamento do que está declarado em `dados/2026_1/instancia_2026_1.xml`. Um
+slot vale 5 min, e os pesos do `<optimization>` da instância são `time=1`,
+`room=2` e `distribution=10`. A coluna "Custo em F" já multiplica a penalidade
+pelo peso correspondente.
+
+| Restrição | Significado em tempo real | Aplicada a | Contagem da violação | Penalidade | Custo em F | Origem do valor |
+|---|---|---|---|---|---|---|
+| `MaxDayLoad(60)` | até 60 slots (5 h) de aula por dia | 20 coortes, uma restrição cada | slots excedentes, somados sobre os dias | 4 | 40 por slot excedente (480 por hora) | não registrada |
+| `MaxBreaks(2,12)` | até 2 intervalos por dia; intervalo é uma lacuna de 12 slots (1 h) ou mais | 20 coortes | intervalos além do 2º, somados sobre os dias | 3 | 30 por intervalo excedente | não registrada |
+| `WorkDay(126)` | da primeira à última aula do dia, até 126 slots (10 h 30) | 20 coortes | pares de aulas no mesmo dia cujo intervalo total passa de 10 h 30 (binarizável) | 2 | 20 por par violado | não registrada |
+| Sala alternativa | aula em outra sala do mesmo tipo, e não na original | 84 das 93 aulas | uma por aula fora da sala original | 1 (`<room penalty>`) | 2 por aula | `penalty="0"` é a sala original e `penalty="1"` é a troca (comentário no XML) |
+| Preferência de horário | — | nenhuma aula | — | 0 em todas as opções `<time>` | 0 (inativa) | — |
+
+As demais restrições de distribuição da instância são rígidas: 42 `NotOverlap`
+(22 professores e 20 coortes) e 26 `DifferentDays` (encontros da mesma
+disciplina em dias diferentes).
+
+Fora do XML, o outro critério de qualidade é a ociosidade (§5.1). Cada slot de
+lacuna acima de 15 min custa `W_o = 1`, ou seja, 12 por hora. Sem `--coortes`, a
+ociosidade é medida sobre os 42 grupos de `NotOverlap` rígidos
+(`coortes_de_restricoes`), isto é, as 20 coortes **e** os 22 professores.
+
+Observações sobre a tabela:
+
+* **Escala relativa.** Uma hora de carga excedente custa 480, um intervalo a
+  mais custa 30, uma hora de ociosidade custa 12 e uma troca de sala custa 2. As
+  penalidades e os pesos do `<optimization>` impõem essa hierarquia sem que ela
+  esteja justificada.
+* **Origem dos valores.** Os parâmetros 60, 12 e 126 e as penalidades 4, 3 e 2
+  são os mesmos fixados em `dados/gerar_instancia_exemplo.py`, onde aparecem sem
+  justificativa. A única diferença é `MaxBreaks`, que no exemplo é `(1,12)`. O
+  script que gerou a instância 2026/1 não está no repositório.
+* **Sobreposição com a ociosidade.** `MaxBreaks` e `Ocio` medem as mesmas
+  lacunas com granularidades diferentes (§5.1). Uma janela de 1 h ou mais pode
+  ser penalizada nos dois termos.
+* **Contagem por pares.** `WorkDay` é binarizável: a penalidade cresce com o
+  número de pares de aulas violados, e não com o número de dias violados.
+* **Abrangência diferente.** As três restrições de distribuição suaves valem só
+  para as 20 coortes de alunos. A ociosidade inclui também as lacunas dos
+  professores.
 
 ## 6. Protocolo experimental
 

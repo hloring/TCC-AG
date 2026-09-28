@@ -7,3 +7,25 @@ __pycache__/
 
 # IDE
 .idea/
+
+# LaTeX (arquivos auxiliares da compilação; o PDF é versionado)
+monografia/monografia-template1/build/
+*.aux
+*.bbl
+*.blg
+*.brf
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.loa
+*.lol
+*.log
+*.out
+*.toc
+*.xdv
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)

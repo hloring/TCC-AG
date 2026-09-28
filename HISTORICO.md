@@ -127,6 +127,8 @@ total_rigidas = violacoes_rigidas (distribuição) + conflitos_sala
   (contém, p. ex., "preferencias de horarios"). É material de trabalho pessoal;
   reescrevê-lo seria alterar o registro do autor, não corrigir o produto. As
   pendências que ele lista estão recuperadas na seção 7 deste documento.
+  (Depois, a pedido do autor, o arquivo virou `notas.md`, com a situação de cada
+  item.)
 
 ---
 
@@ -456,7 +458,7 @@ Cada comando cria a próxima pasta `_versao_N` livre; nada é sobrescrito.
 
 ## 7. Pendências
 
-Itens levantados pelo autor no arquivo `notas` e ainda não implementados,
+Itens levantados pelo autor no arquivo `notas.md` e ainda não implementados,
 recuperados aqui para não se perderem:
 
 1. **Justificar o peso `W_o` da ociosidade.** Hoje é 1,0 por padrão, sem
@@ -465,7 +467,9 @@ recuperados aqui para não se perderem:
    efeito) — o que a estrutura de pastas versionadas agora torna trivial de
    registrar.
 2. **Restrições fracas.** Revisar quais restrições suaves da instância 2026/1
-   estão de fato ativas e com que penalidade.
+   estão de fato ativas e com que penalidade. O levantamento está em
+   `FUNDAMENTACAO.md` §5.4; falta justificar os parâmetros e as penalidades,
+   cuja origem não está registrada.
 3. **Aulas casadas.** Garantir que disciplinas que devem ocorrer em bloco
    estejam expressas como `SameDays`/`SameStart` no XML.
 4. **Preferências de horário** (p. ex. turmas iniciais pela manhã). No modelo
@@ -493,7 +497,7 @@ modificados.
 README.md                             ● uso, nova estrutura de saída, correções factuais
 FUNDAMENTACAO.md                      ● correções factuais + §6 sobre rastreabilidade
 HISTORICO.md                          ▲ este documento
-notas                                   anotações do autor (preservadas como estão)
+notas.md                                anotações do autor, com a situação de cada item
 
 dados/
   gerar_instancia_exemplo.py          ● comentário XML acentuado
