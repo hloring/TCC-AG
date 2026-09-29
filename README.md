@@ -29,6 +29,7 @@ python/
 dados/
   gerar_instancia_exemplo.py   gera uma instância de teste com a malha
                                de períodos do CEFET-MG Timóteo
+  ajustar_instancia_2026_1.py  deriva a v2 da instância 2026/1 (notas.md)
   instancia_exemplo.xml
   2026_1/instancia_2026_1.xml     instância real do semestre 2026/1
   2026_1/instancia_2026_1_v2.xml  a mesma, com preferência de turno por coorte
@@ -108,6 +109,18 @@ python visualizar.py ../dados/2026_1/instancia_2026_1.xml \
 `--semente-inicial`. Sem essas flags, o comportamento é o da ITC 2019 com M
 estimado.
 
+## Instância 2026/1 v2
+
+`dados/2026_1/instancia_2026_1_v2.xml` é derivada da original por
+`dados/ajustar_instancia_2026_1.py`, com a decisão do item 4 de `notas.md`:
+preferência de cada coorte pelo seu turno de origem (`penalty="6"` nas opções
+`<time>` fora dele). As restrições de distribuição, inclusive `MaxBreaks`, são
+as mesmas da original. Não edite a v2 à mão; altere o script e regenere:
+
+```bash
+cd dados
+python ajustar_instancia_2026_1.py
+```
 
 ## Estendendo
 
