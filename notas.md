@@ -12,6 +12,7 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
 | 4 | Preferências de horário | implementado na v2 (turno de origem da coorte) |
 | 5 | Penalidade por tipo | decidido manter a contagem da ITC 2019 |
 | 6 | Evitar ajustes manuais | Deb ligado ao AG (`--deb`); falta a comparação empírica |
+| 7 | Justificar tudo que foi usado | quadro em `FUNDAMENTACAO.md` §0; faltam os itens pendentes e o §8 |
 
 ## 1. Peso utilizado
 
@@ -112,3 +113,22 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
   suaves e `<optimization>`); eles recaem nos itens 1 e 2.
 * **Falta:** comparar empiricamente Deb com a penalização escalar, rodando o
   `experimento.py` com e sem `--deb`.
+
+## 7. Justificar tudo que foi usado
+
+> tem que justificar tudo que foi usado, desde o itc 2019, deap, deb e etc
+
+* [`FUNDAMENTACAO.md`](FUNDAMENTACAO.md) §0 lista cada escolha do código com a
+  justificativa resumida, a seção onde ela é desenvolvida e a situação
+  (justificada, ressalva ou pendente). ITC 2019, AG, Python, DEAP e Deb estão
+  justificados, com apoio nas referências do TCC I (Abdipoor et al., 2023;
+  Chen et al., 2021; Dunke e Nickel, 2023; Steiner, Pferschy e Schaerf, 2025).
+* **Falta (pendente):** os valores dos parâmetros do AG (§4.1); a taxa de
+  mutação efetiva, que é 0,2/n por gene e não o 1/n citado (§4); os parâmetros
+  e as penalidades das restrições suaves (§5.4); o valor `penalty="6"` da
+  preferência de turno.
+* **Falta (proposta do TCC I, §8):** a implementação difere da metodologia da
+  monografia em nove pontos: modelo PLIM, híbridos AG+TS e SA+TS, construção e
+  reparo, pesos com a coordenação, calibração fatorial, 30 execuções, taxa de
+  violação das fracas, teste de Wilcoxon e comparação com a grade da
+  instituição. Cada um precisa ser justificado no TCC II ou implementado.
