@@ -23,6 +23,15 @@ Escolhas de projeto e sua fundamentação
   (Mühlenbein, 1992; Bäck, 1993).
 * **Framework.** DEAP (Fortin et al., 2012, JMLR 13:2171–2175).
 
+Comparação entre indivíduos
+---------------------------
+Por padrão, dois indivíduos são comparados pelo escalar F(x), que já embute o
+fator de dominância M. Com `Parametros.regras_viabilidade` ligado, a comparação
+passa a usar a chave de Deb (2000), `Avaliador.chave_deb_de_custo`, que dispensa
+M. A troca vale nos três pontos onde o AG compara indivíduos: o torneio, a
+escolha da elite e o registro do melhor. O `historico` continua gravando F nos
+dois modos, para que as curvas de convergência sejam comparáveis.
+
 Reprodutibilidade
 -----------------
 Todo sorteio do algoritmo passa por `self.rng`, um `random.Random` próprio,
@@ -71,8 +80,21 @@ class AGTimetabling:
         self.tam = [len(d) for d in avaliador.dominios]
         self.n = len(self.tam)
         self.rng = random.Random(self.cfg.semente)
+        self.deb = avaliador.params.regras_viabilidade
         self.tb = self._montar_toolbox()
         self.historico: list[dict] = []
+
+    # ------------------------------------------------------------- avaliação
+    def _avaliar(self, ind):
+        """Calcula o custo uma única vez e grava F e, com Deb, a chave."""
+        c = self.av.custo(ind)
+        ind.fitness.values = (self.av.escalar(c),)
+        if self.deb:
+            ind.chave = self.av.chave_deb_de_custo(c)
+
+    def _chave(self, ind):
+        """Critério de comparação: menor é melhor."""
+        return ind.chave if self.deb else ind.fitness.values[0]
 
     # -------------------------------------------------------------- operadores
     def _gerar_individuo(self):
@@ -107,7 +129,7 @@ class AGTimetabling:
             melhor = self.rng.choice(pop)
             for _ in range(self.cfg.torneio - 1):
                 c = self.rng.choice(pop)
-                if c.fitness.values[0] < melhor.fitness.values[0]:
+                if self._chave(c) < self._chave(melhor):
                     melhor = c
             escolhidos.append(melhor)
         return escolhidos
@@ -116,7 +138,7 @@ class AGTimetabling:
         tb = base.Toolbox()
         tb.register("individuo", self._gerar_individuo)
         tb.register("populacao", tools.initRepeat, list, tb.individuo)
-        tb.register("evaluate", self.av.avaliar)
+        tb.register("evaluate", self._avaliar)
         tb.register("mate", self._cruzar)
         tb.register("mutate", self._mutar)
         tb.register("select", self._torneio)
@@ -127,13 +149,17 @@ class AGTimetabling:
         cfg = self.cfg
         pop = self.tb.populacao(n=cfg.tamanho_populacao)
         for ind in pop:
-            ind.fitness.values = self.tb.evaluate(ind)
+            self.tb.evaluate(ind)
 
-        melhor = tools.selBest(pop, 1)[0]
-        melhor = self.tb.clone(melhor)
+        # `sorted` e `min` são estáveis como `tools.selBest`: no modo escalar, a
+        # escolha é idêntica à anterior à introdução de `_chave`.
+        melhor = self.tb.clone(min(pop, key=self._chave))
+        custo_melhor = self.av.custo(melhor)
 
         for g in range(1, cfg.geracoes + 1):
-            elite = [self.tb.clone(i) for i in tools.selBest(pop, cfg.n_elite)]
+            elite = [
+                self.tb.clone(i) for i in sorted(pop, key=self._chave)[: cfg.n_elite]
+            ]
 
             filhos = self.tb.select(pop, len(pop) - cfg.n_elite)
             filhos = [self.tb.clone(i) for i in filhos]
@@ -151,13 +177,14 @@ class AGTimetabling:
 
             for ind in filhos:
                 if not ind.fitness.valid:
-                    ind.fitness.values = self.tb.evaluate(ind)
+                    self.tb.evaluate(ind)
 
             pop = elite + filhos
 
-            atual = tools.selBest(pop, 1)[0]
-            if atual.fitness.values[0] < melhor.fitness.values[0]:
+            atual = min(pop, key=self._chave)
+            if self._chave(atual) < self._chave(melhor):
                 melhor = self.tb.clone(atual)
+                custo_melhor = self.av.custo(melhor)
 
             fits = [i.fitness.values[0] for i in pop]
             reg = {
@@ -165,13 +192,15 @@ class AGTimetabling:
                 "melhor": min(fits),
                 "media": sum(fits) / len(fits),
                 "pior": max(fits),
+                # violações rígidas do melhor indivíduo até aqui; marca a
+                # geração em que a viabilidade é atingida, qualquer que seja M
+                "rigidas_melhor": custo_melhor.total_rigidas,
             }
             self.historico.append(reg)
             if verboso and (g % 25 == 0 or g == 1):
-                c = self.av.custo(melhor)
                 print(
-                    f"g{g:>4} F*={reg['melhor']:.1f} F̄={reg['media']:.1f} | {c}",
+                    f"g{g:>4} F*={reg['melhor']:.1f} F̄={reg['media']:.1f} | {custo_melhor}",
                     flush=True,
                 )
 
-        return melhor, self.av.custo(melhor)
+        return melhor, custo_melhor

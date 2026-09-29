@@ -8,7 +8,8 @@ Cada caso reproduz uma das fórmulas da seção 3.5 de Müller, Rudová e Mülle
 import random
 import sys
 
-from ag_tupc.avaliacao import Avaliador, Parametros
+from ag_tupc.ag import AGTimetabling, ConfigAG
+from ag_tupc.avaliacao import Avaliador, Custo, Parametros
 from ag_tupc.dominios import Alelo, construir_dominios
 from ag_tupc.leitor import ler_instancia
 from ag_tupc.modelo import (
@@ -20,7 +21,7 @@ from ag_tupc.modelo import (
     mascara_para_bits,
     primeiro_bit,
 )
-from ag_tupc.restricoes import _blocos, violacoes
+from ag_tupc.restricoes import _blocos, violacoes, violacoes_workday_por_dia
 
 FALHAS = []
 
@@ -108,6 +109,20 @@ checa(
 )
 checa(v("WorkDay", (20,), [a, d]) == 0, "WorkDay(20): span 90..110 = 20 <= 20")
 checa(v("WorkDay", (19,), [a, d]) == 1, "WorkDay(19) viola")
+jornada_longa = [al("1000000", 84, 20), al("1000000", 90, 20), al("1000000", 199, 20)]
+wd = Restricao("WorkDay", (126,), False, 2, [])
+checa(v("WorkDay", (126,), jornada_longa) == 2, "WorkDay(126) por par: A-C e B-C violam")
+checa(
+    violacoes_workday_por_dia(wd, jornada_longa, INST) == 1,
+    "WorkDay(126) por dia: os dois pares estão no mesmo dia -> 1",
+)
+checa(
+    violacoes_workday_por_dia(
+        wd, jornada_longa + [al("0100000", 84, 20), al("0100000", 199, 20)], INST
+    )
+    == 2,
+    "WorkDay(126) por dia: segunda e terça violadas -> 2",
+)
 checa(v("MinGap", (0,), [a, d]) == 0, "MinGap(0) ok com aulas coladas")
 checa(v("MinGap", (5,), [a, d]) == 1, "MinGap(5) viola com lacuna 0")
 
@@ -176,6 +191,36 @@ ind = [rng.randrange(len(d)) for d in dom]
 c = av.custo(ind)
 checa(c.ociosidade >= 0 and c.total_rigidas >= 0, f"custo de indivíduo aleatório: {c}")
 checa(av.M > 0, f"fator de dominância estimado M = {av.M:.0f}")
+av_dia = Avaliador(inst, dom, coortes, Parametros(workday_por_dia=True))
+c_dia = av_dia.custo(ind)
+checa(
+    c_dia.penal_distribuicao <= c.penal_distribuicao
+    and c_dia.ociosidade == c.ociosidade
+    and c_dia.total_rigidas == c.total_rigidas,
+    f"WorkDay por dia só reduz a parcela de distribuição "
+    f"({c.penal_distribuicao} -> {c_dia.penal_distribuicao})",
+)
+
+print("== regras de viabilidade de Deb (2000) ==")
+viavel_ruim = Custo(ociosidade=10_000, penal_distribuicao=500)
+inviavel_bom = Custo(ociosidade=0, violacoes_rigidas=1)
+inviavel_pior = Custo(ociosidade=0, violacoes_rigidas=1, conflitos_sala=1)
+checa(
+    av.chave_deb_de_custo(viavel_ruim) < av.chave_deb_de_custo(inviavel_bom),
+    "Deb: viável de objetivo alto vem antes de inviável de objetivo baixo",
+)
+checa(
+    av.chave_deb_de_custo(inviavel_bom) < av.chave_deb_de_custo(inviavel_pior),
+    "Deb: entre inviáveis, menos violações vem antes",
+)
+av_deb = Avaliador(inst, dom, coortes, Parametros(regras_viabilidade=True))
+cfg_curta = ConfigAG(tamanho_populacao=20, geracoes=10, semente=7)
+r1 = AGTimetabling(av_deb, cfg_curta).executar(verboso=False)
+r2 = AGTimetabling(av_deb, cfg_curta).executar(verboso=False)
+checa(
+    list(r1[0]) == list(r2[0]) and str(r1[1]) == str(r2[1]),
+    "Deb: mesma semente reproduz o mesmo melhor indivíduo",
+)
 
 print()
 if FALHAS:

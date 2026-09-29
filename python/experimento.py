@@ -69,6 +69,21 @@ def main(argv=None) -> int:
     p.add_argument("--peso-ociosidade", type=float, default=1.0)
     p.add_argument("--semente-inicial", type=int, default=1000)
     p.add_argument(
+        "--deb",
+        action="store_true",
+        help="comparar indivíduos pelas regras de viabilidade de Deb (2000), sem M",
+    )
+    p.add_argument(
+        "--fator-dominancia",
+        type=float,
+        help="fixa M em vez de estimá-lo a partir da instância",
+    )
+    p.add_argument(
+        "--workday-por-dia",
+        action="store_true",
+        help="WorkDay suave conta uma violação por dia, e não por par (desvio da ITC 2019)",
+    )
+    p.add_argument(
         "--resultados",
         default="resultados",
         help="pasta base onde o experimento ganha um subdiretório (padrão: resultados)",
@@ -91,16 +106,35 @@ def _executar(a, pasta) -> int:
             coortes = json.load(f)
     else:
         coortes = coortes_de_restricoes(inst)
-    av = Avaliador(inst, dom, coortes, Parametros(peso_ociosidade=a.peso_ociosidade))
+    av = Avaliador(
+        inst,
+        dom,
+        coortes,
+        Parametros(
+            peso_ociosidade=a.peso_ociosidade,
+            fator_dominancia=a.fator_dominancia,
+            regras_viabilidade=a.deb,
+            workday_por_dia=a.workday_por_dia,
+        ),
+    )
 
     orcamento = a.populacao * a.geracoes
     fb, cb = linha_de_base(av, orcamento, 0)
     print(f"instância: {inst.nome} ({inst.n_aulas} aulas, {len(coortes)} coortes)")
+    print(
+        f"fator de dominância M = {av.M:.0f}"
+        f" ({'fixado' if a.fator_dominancia is not None else 'estimado'}); "
+        f"comparação: {'regras de Deb (2000)' if a.deb else 'escalar F'}"
+    )
     print(f"linha de base aleatória ({orcamento} avaliações): F={fb:.1f} | {cb}\n")
 
     fs, ocios, tempos, viaveis = [], [], [], 0
-    linhas_exec = ["execucao,semente,objetivo,ociosidade,total_rigidas,suave,segundos\n"]
-    linhas_conv = ["execucao,geracao,melhor,media,pior\n"]
+    geracoes_viavel: list[int] = []
+    linhas_exec = [
+        "execucao,semente,objetivo,ociosidade,total_rigidas,suave,segundos,"
+        "geracao_viavel\n"
+    ]
+    linhas_conv = ["execucao,geracao,melhor,media,pior,rigidas_melhor\n"]
     melhor_global = None  # (F, indivíduo, custo, segundos)
 
     print(f"{'exec':>4} {'F':>12} {'ocio':>6} {'rígidas':>8} {'suave':>7} {'s':>6}")
@@ -126,12 +160,20 @@ def _executar(a, pasta) -> int:
         if melhor_global is None or f < melhor_global[0]:
             melhor_global = (f, list(melhor), c, dt)
 
+        # primeira geração em que o melhor indivíduo é viável (vazio se nunca)
+        g_viavel = next(
+            (reg["geracao"] for reg in ag.historico if reg["rigidas_melhor"] == 0), ""
+        )
+        if g_viavel != "":
+            geracoes_viavel.append(g_viavel)
         linhas_exec.append(
-            f"{r + 1},{semente},{f},{c.ociosidade},{c.total_rigidas},{c.suave},{dt:.2f}\n"
+            f"{r + 1},{semente},{f},{c.ociosidade},{c.total_rigidas},{c.suave},{dt:.2f},"
+            f"{g_viavel}\n"
         )
         for reg in ag.historico:
             linhas_conv.append(
-                f"{r + 1},{reg['geracao']},{reg['melhor']},{reg['media']},{reg['pior']}\n"
+                f"{r + 1},{reg['geracao']},{reg['melhor']},{reg['media']},{reg['pior']},"
+                f"{reg['rigidas_melhor']}\n"
             )
         print(
             f"{r + 1:>4} {f:>12.1f} {c.ociosidade:>6} {c.total_rigidas:>8} "
@@ -146,6 +188,12 @@ def _executar(a, pasta) -> int:
     )
     print(f"ociosidade: média={statistics.mean(ocios):.2f} mín={min(ocios)}")
     print(f"soluções viáveis: {viaveis}/{a.repeticoes}")
+    if geracoes_viavel:
+        print(
+            f"geração da primeira solução viável: média="
+            f"{statistics.mean(geracoes_viavel):.1f} mín={min(geracoes_viavel)} "
+            f"máx={max(geracoes_viavel)}"
+        )
     print(f"tempo médio: {statistics.mean(tempos):.1f}s")
     if reducao is not None:
         print(f"redução sobre a linha de base: {reducao:.1f}%")
@@ -170,6 +218,9 @@ def _executar(a, pasta) -> int:
             "populacao": a.populacao,
             "geracoes": a.geracoes,
             "peso_ociosidade": a.peso_ociosidade,
+            "regras_viabilidade": a.deb,
+            "fator_dominancia_fixo": a.fator_dominancia,
+            "workday_por_dia": a.workday_por_dia,
             "sementes": [a.semente_inicial + r for r in range(a.repeticoes)],
             "orcamento_de_avaliacoes": orcamento,
         },
@@ -191,6 +242,15 @@ def _executar(a, pasta) -> int:
         },
         "ociosidade": {"media": statistics.mean(ocios), "minimo": min(ocios)},
         "solucoes_viaveis": f"{viaveis}/{a.repeticoes}",
+        "geracao_viavel": (
+            {
+                "media": statistics.mean(geracoes_viavel),
+                "minimo": min(geracoes_viavel),
+                "maximo": max(geracoes_viavel),
+            }
+            if geracoes_viavel
+            else None
+        ),
         "segundos_por_execucao": {
             "media": statistics.mean(tempos),
             "total": sum(tempos),
@@ -220,7 +280,12 @@ def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
         f"sementes {par['sementes'][0]}–{par['sementes'][-1]}",
         f"* **Orçamento por execução:** {par['populacao']} × {par['geracoes']} = "
         f"{par['orcamento_de_avaliacoes']} avaliações",
-        f"* **Fator de dominância:** M = {d['fator_dominancia']:.0f}",
+        f"* **Fator de dominância:** M = {d['fator_dominancia']:.0f}"
+        f" ({'fixado' if par['fator_dominancia_fixo'] is not None else 'estimado'})",
+        f"* **Comparação entre indivíduos:** "
+        f"{'regras de Deb (2000)' if par['regras_viabilidade'] else 'escalar F'}",
+        f"* **Contagem do WorkDay suave:** "
+        f"{'por dia' if par['workday_por_dia'] else 'por par (ITC 2019)'}",
         "",
         "## Resultado agregado",
         "",
@@ -233,6 +298,11 @@ def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
         f"| ociosidade média | {d['ociosidade']['media']:.2f} |",
         f"| ociosidade mínima | {d['ociosidade']['minimo']} |",
         f"| soluções viáveis | {d['solucoes_viaveis']} |",
+        (
+            f"| geração da 1ª solução viável (média) | {d['geracao_viavel']['media']:.1f} |"
+            if d["geracao_viavel"]
+            else "| geração da 1ª solução viável | nenhuma |"
+        ),
         f"| tempo médio por execução | {d['segundos_por_execucao']['media']:.1f} s |",
         "",
         "## Linha de base aleatória (mesmo orçamento)",
