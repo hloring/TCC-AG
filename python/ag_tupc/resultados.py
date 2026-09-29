@@ -184,8 +184,6 @@ def _markdown(d: dict) -> str:
         "",
         "| Termo | Valor | Significado |",
         "|---|---|---|",
-        f"| ociosidade | {c['ociosidade']} | soma das lacunas de relógio por coorte "
-        "(critério minimizado) |",
         f"| violações rígidas de distribuição | {c['violacoes_rigidas']} | "
         "restrições `required=\"true\"` violadas |",
         f"| conflitos de sala | {c['conflitos_sala']} | pares de aulas na mesma sala "

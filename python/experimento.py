@@ -12,15 +12,14 @@ computational experiments with heuristic methods", Journal of Heuristics 1:9–3
 Como em `ag_tupc.main`, o experimento inteiro é gravado em pasta própria:
 
     resultados/instancia_2026_1_experimento_versao_1/
-      execucoes.csv        uma linha por repetição (semente, F, ociosidade, ...)
+      execucoes.csv        uma linha por repetição (semente, F, violações, ...)
       convergencia.csv     curva de todas as repetições, com coluna `execucao`
       melhor_solucao.xml   a melhor solução entre as R repetições
       resumo.md            estatísticas agregadas e comparação com a linha de base
       experimento.json     os mesmos dados em forma legível por máquina
       log.txt              transcrição do terminal
 
-    python experimento.py ../dados/instancia_exemplo.xml \
-        --coortes ../dados/coortes_exemplo.json --repeticoes 10
+    python experimento.py ../dados/instancia_exemplo.xml --repeticoes 10
 """
 
 from __future__ import annotations
@@ -34,7 +33,7 @@ import time
 from datetime import datetime
 
 from ag_tupc.ag import AGTimetabling, ConfigAG
-from ag_tupc.avaliacao import Avaliador, Parametros, coortes_de_restricoes
+from ag_tupc.avaliacao import Avaliador, Parametros
 from ag_tupc.dominios import construir_dominios
 from ag_tupc.escritor import montar_solucao, salvar
 from ag_tupc.leitor import ler_instancia
@@ -62,13 +61,9 @@ def linha_de_base(av: Avaliador, amostras: int, semente: int):
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Protocolo experimental do AG-TUPC")
     p.add_argument("instancia")
-    p.add_argument("--coortes")
     p.add_argument("--repeticoes", type=int, default=10)
     p.add_argument("--populacao", type=int, default=120)
     p.add_argument("--geracoes", type=int, default=300)
-    p.add_argument("--peso-ociosidade", type=float, default=1.0)
-    p.add_argument("--folga-tolerada", type=int, default=3)
-    p.add_argument("--teto-lacuna", type=int, default=288)
     p.add_argument("--semente-inicial", type=int, default=1000)
     p.add_argument(
         "--deb",
@@ -98,19 +93,10 @@ def _executar(a, pasta) -> int:
 
     inst = ler_instancia(a.instancia)
     dom = construir_dominios(inst)
-    if a.coortes:
-        with open(a.coortes, encoding="utf-8") as f:
-            coortes = json.load(f)
-    else:
-        coortes = coortes_de_restricoes(inst)
     av = Avaliador(
         inst,
         dom,
-        coortes,
         Parametros(
-            peso_ociosidade=a.peso_ociosidade,
-            folga_tolerada=a.folga_tolerada,
-            teto_lacuna=a.teto_lacuna,
             fator_dominancia=a.fator_dominancia,
             regras_viabilidade=a.deb,
         ),
@@ -118,7 +104,7 @@ def _executar(a, pasta) -> int:
 
     orcamento = a.populacao * a.geracoes
     fb, cb = linha_de_base(av, orcamento, 0)
-    print(f"instância: {inst.nome} ({inst.n_aulas} aulas, {len(coortes)} coortes)")
+    print(f"instância: {inst.nome} ({inst.n_aulas} aulas)")
     print(
         f"fator de dominância M = {av.M:.0f}"
         f" ({'fixado' if a.fator_dominancia is not None else 'estimado'}); "
@@ -126,17 +112,17 @@ def _executar(a, pasta) -> int:
     )
     print(f"linha de base aleatória ({orcamento} avaliações): F={fb:.1f} | {cb}\n")
 
-    fs, ocios, tempos, viaveis = [], [], [], 0
+    fs, tempos, viaveis = [], [], 0
     geracoes_viavel: list[int] = []
     custos = []
     linhas_exec = [
-        "execucao,semente,objetivo,ociosidade,total_rigidas,suave,segundos,"
+        "execucao,semente,objetivo,total_rigidas,suave,segundos,"
         "geracao_viavel,penal_tempo,penal_sala,penal_distribuicao\n"
     ]
     linhas_conv = ["execucao,geracao,melhor,media,pior,rigidas_melhor\n"]
     melhor_global = None  # (F, indivíduo, custo, segundos)
 
-    print(f"{'exec':>4} {'F':>12} {'ocio':>6} {'rígidas':>8} {'suave':>7} {'s':>6}")
+    print(f"{'exec':>4} {'F':>12} {'rígidas':>8} {'suave':>7} {'s':>6}")
     for r in range(a.repeticoes):
         semente = a.semente_inicial + r
         t0 = time.perf_counter()
@@ -153,7 +139,6 @@ def _executar(a, pasta) -> int:
         f = av.escalar(c)
 
         fs.append(f)
-        ocios.append(c.ociosidade)
         custos.append(c)
         tempos.append(dt)
         viaveis += c.total_rigidas == 0
@@ -167,7 +152,7 @@ def _executar(a, pasta) -> int:
         if g_viavel != "":
             geracoes_viavel.append(g_viavel)
         linhas_exec.append(
-            f"{r + 1},{semente},{f},{c.ociosidade},{c.total_rigidas},{c.suave},{dt:.2f},"
+            f"{r + 1},{semente},{f},{c.total_rigidas},{c.suave},{dt:.2f},"
             f"{g_viavel},{c.penal_tempo},{c.penal_sala},{c.penal_distribuicao}\n"
         )
         for reg in ag.historico:
@@ -176,8 +161,7 @@ def _executar(a, pasta) -> int:
                 f"{reg['rigidas_melhor']}\n"
             )
         print(
-            f"{r + 1:>4} {f:>12.1f} {c.ociosidade:>6} {c.total_rigidas:>8} "
-            f"{c.suave:>7} {dt:>6.1f}"
+            f"{r + 1:>4} {f:>12.1f} {c.total_rigidas:>8} {c.suave:>7} {dt:>6.1f}"
         )
 
     dp = statistics.stdev(fs) if len(fs) > 1 else 0.0
@@ -186,7 +170,6 @@ def _executar(a, pasta) -> int:
         f"\nF: média={statistics.mean(fs):.2f} dp={dp:.2f} "
         f"mín={min(fs):.1f} máx={max(fs):.1f}"
     )
-    print(f"ociosidade: média={statistics.mean(ocios):.2f} mín={min(ocios)}")
     print(f"soluções viáveis: {viaveis}/{a.repeticoes}")
     if geracoes_viavel:
         print(
@@ -217,9 +200,6 @@ def _executar(a, pasta) -> int:
             "repeticoes": a.repeticoes,
             "populacao": a.populacao,
             "geracoes": a.geracoes,
-            "peso_ociosidade": a.peso_ociosidade,
-            "folga_tolerada": a.folga_tolerada,
-            "teto_lacuna": a.teto_lacuna,
             "regras_viabilidade": a.deb,
             "fator_dominancia_fixo": a.fator_dominancia,
             "sementes": [a.semente_inicial + r for r in range(a.repeticoes)],
@@ -230,23 +210,20 @@ def _executar(a, pasta) -> int:
             "aulas": inst.n_aulas,
             "salas": len(inst.salas),
             "restricoes": len(inst.restricoes),
-            "coortes": len(coortes),
         },
         "fator_dominancia": av.M,
-        "linha_de_base": {"objetivo": fb, "ociosidade": cb.ociosidade,
-                          "total_rigidas": cb.total_rigidas, "suave": cb.suave},
+        "linha_de_base": {"objetivo": fb, "total_rigidas": cb.total_rigidas,
+                          "suave": cb.suave},
         "objetivo": {
             "media": statistics.mean(fs),
             "desvio_padrao": dp,
             "minimo": min(fs),
             "maximo": max(fs),
         },
-        "ociosidade": {"media": statistics.mean(ocios), "minimo": min(ocios)},
-        # médias sem peso: F não é comparável entre pesos diferentes, os termos são
+        # médias de cada termo, sem os pesos de <optimization>
         "componentes_medios": {
             campo: statistics.mean(getattr(c, campo) for c in custos)
             for campo in (
-                "ociosidade",
                 "penal_tempo",
                 "penal_sala",
                 "penal_distribuicao",
@@ -273,20 +250,19 @@ def _executar(a, pasta) -> int:
     (pasta / "experimento.json").write_text(
         json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    (pasta / "resumo.md").write_text(_markdown(dados, fs, ocios), encoding="utf-8")
+    (pasta / "resumo.md").write_text(_markdown(dados, fs, custos), encoding="utf-8")
     print(f"\nresumo e planilhas gravados em {pasta}")
     return 0
 
 
-def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
+def _markdown(d: dict, fs: list[float], custos: list) -> str:
     par, ii, lb = d["parametros"], d["instancia_info"], d["linha_de_base"]
     obj = d["objetivo"]
     linhas = [
         f"# Experimento — {d['pasta']}",
         "",
         f"* **Instância:** `{d['instancia']}` "
-        f"({ii['aulas']} aulas, {ii['salas']} salas, {ii['restricoes']} restrições, "
-        f"{ii['coortes']} coortes)",
+        f"({ii['aulas']} aulas, {ii['salas']} salas, {ii['restricoes']} restrições)",
         f"* **Data e hora:** {d['data_hora']}",
         f"* **Ambiente:** Python {d['ambiente']['python']} · {d['ambiente']['sistema']}",
         f"* **Repetições:** {par['repeticoes']} execuções independentes, "
@@ -306,8 +282,6 @@ def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
         f"| F desvio-padrão | {obj['desvio_padrao']:.2f} |",
         f"| F mínimo (melhor) | {obj['minimo']:.1f} |",
         f"| F máximo (pior) | {obj['maximo']:.1f} |",
-        f"| ociosidade média | {d['ociosidade']['media']:.2f} |",
-        f"| ociosidade mínima | {d['ociosidade']['minimo']} |",
         f"| penalidade de tempo média | {d['componentes_medios']['penal_tempo']:.1f} |",
         f"| penalidade de sala média | {d['componentes_medios']['penal_sala']:.1f} |",
         f"| penalidade de distribuição média | "
@@ -326,8 +300,7 @@ def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
         "uniformemente nos domínios:",
         "",
         f"* F = {lb['objetivo']:.1f}",
-        f"* ociosidade = {lb['ociosidade']}, violações rígidas = "
-        f"{lb['total_rigidas']}, suave = {lb['suave']}",
+        f"* violações rígidas = {lb['total_rigidas']}, suave = {lb['suave']}",
         "",
         (
             f"**Redução do AG sobre a linha de base: "
@@ -338,10 +311,13 @@ def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
         "",
         "## Execuções individuais",
         "",
-        "| # | F | ociosidade |",
-        "|---|---|---|",
+        "| # | F | violações rígidas | suave |",
+        "|---|---|---|---|",
     ]
-    linhas += [f"| {i + 1} | {f:.1f} | {o} |" for i, (f, o) in enumerate(zip(fs, ocios))]
+    linhas += [
+        f"| {i + 1} | {f:.1f} | {c.total_rigidas} | {c.suave} |"
+        for i, (f, c) in enumerate(zip(fs, custos))
+    ]
     linhas += [
         "",
         "Detalhamento completo em `execucoes.csv`; curvas de convergência de todas "
