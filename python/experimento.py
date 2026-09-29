@@ -67,6 +67,8 @@ def main(argv=None) -> int:
     p.add_argument("--populacao", type=int, default=120)
     p.add_argument("--geracoes", type=int, default=300)
     p.add_argument("--peso-ociosidade", type=float, default=1.0)
+    p.add_argument("--folga-tolerada", type=int, default=3)
+    p.add_argument("--teto-lacuna", type=int, default=288)
     p.add_argument("--semente-inicial", type=int, default=1000)
     p.add_argument(
         "--deb",
@@ -112,6 +114,8 @@ def _executar(a, pasta) -> int:
         coortes,
         Parametros(
             peso_ociosidade=a.peso_ociosidade,
+            folga_tolerada=a.folga_tolerada,
+            teto_lacuna=a.teto_lacuna,
             fator_dominancia=a.fator_dominancia,
             regras_viabilidade=a.deb,
             workday_por_dia=a.workday_por_dia,
@@ -130,9 +134,10 @@ def _executar(a, pasta) -> int:
 
     fs, ocios, tempos, viaveis = [], [], [], 0
     geracoes_viavel: list[int] = []
+    custos = []
     linhas_exec = [
         "execucao,semente,objetivo,ociosidade,total_rigidas,suave,segundos,"
-        "geracao_viavel\n"
+        "geracao_viavel,penal_tempo,penal_sala,penal_distribuicao\n"
     ]
     linhas_conv = ["execucao,geracao,melhor,media,pior,rigidas_melhor\n"]
     melhor_global = None  # (F, indivíduo, custo, segundos)
@@ -155,6 +160,7 @@ def _executar(a, pasta) -> int:
 
         fs.append(f)
         ocios.append(c.ociosidade)
+        custos.append(c)
         tempos.append(dt)
         viaveis += c.total_rigidas == 0
         if melhor_global is None or f < melhor_global[0]:
@@ -168,7 +174,7 @@ def _executar(a, pasta) -> int:
             geracoes_viavel.append(g_viavel)
         linhas_exec.append(
             f"{r + 1},{semente},{f},{c.ociosidade},{c.total_rigidas},{c.suave},{dt:.2f},"
-            f"{g_viavel}\n"
+            f"{g_viavel},{c.penal_tempo},{c.penal_sala},{c.penal_distribuicao}\n"
         )
         for reg in ag.historico:
             linhas_conv.append(
@@ -218,6 +224,8 @@ def _executar(a, pasta) -> int:
             "populacao": a.populacao,
             "geracoes": a.geracoes,
             "peso_ociosidade": a.peso_ociosidade,
+            "folga_tolerada": a.folga_tolerada,
+            "teto_lacuna": a.teto_lacuna,
             "regras_viabilidade": a.deb,
             "fator_dominancia_fixo": a.fator_dominancia,
             "workday_por_dia": a.workday_por_dia,
@@ -241,6 +249,18 @@ def _executar(a, pasta) -> int:
             "maximo": max(fs),
         },
         "ociosidade": {"media": statistics.mean(ocios), "minimo": min(ocios)},
+        # médias sem peso: F não é comparável entre pesos diferentes, os termos são
+        "componentes_medios": {
+            campo: statistics.mean(getattr(c, campo) for c in custos)
+            for campo in (
+                "ociosidade",
+                "penal_tempo",
+                "penal_sala",
+                "penal_distribuicao",
+                "suave",
+                "total_rigidas",
+            )
+        },
         "solucoes_viaveis": f"{viaveis}/{a.repeticoes}",
         "geracao_viavel": (
             {
@@ -297,6 +317,10 @@ def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
         f"| F máximo (pior) | {obj['maximo']:.1f} |",
         f"| ociosidade média | {d['ociosidade']['media']:.2f} |",
         f"| ociosidade mínima | {d['ociosidade']['minimo']} |",
+        f"| penalidade de tempo média | {d['componentes_medios']['penal_tempo']:.1f} |",
+        f"| penalidade de sala média | {d['componentes_medios']['penal_sala']:.1f} |",
+        f"| penalidade de distribuição média | "
+        f"{d['componentes_medios']['penal_distribuicao']:.1f} |",
         f"| soluções viáveis | {d['solucoes_viaveis']} |",
         (
             f"| geração da 1ª solução viável (média) | {d['geracao_viavel']['media']:.1f} |"
