@@ -4,7 +4,7 @@ Documento que justifica cada decisão de projeto do código contra
 a literatura. A numeração das seções acompanha a ordem de execução: formulação →
 formato de dados → representação → operadores → função objetivo → protocolo
 experimental → validação. O §0 resume todas as escolhas e a situação de cada
-uma, e o §8 compara a implementação com a proposta do TCC I.
+uma, e o §8 registra a mudança de metodologia em relação à proposta do TCC I.
 
 ## 0. Quadro das escolhas
 
@@ -17,8 +17,8 @@ decisão do autor.
 | Escolha | Justificativa resumida | Seção | Situação |
 |---|---|---|---|
 | Metaheurística em vez de método exato | Timetabling é NP-completo (Even, Itai e Shamir, 1976) | §1 | justificada |
-| Algoritmo genético | Técnica mais comum na revisão de Abdipoor et al. (2023), pela flexibilidade; precedente com a mesma representação (Burke, Elliman e Weare, 1994) | §1 | ressalva: a proposta do TCC I previa AG+TS e SA+TS (§8) |
-| Abordagem *one-stage* | Viabilidade e qualidade otimizadas juntas (Lewis, 2008) | §1 | ressalva: a proposta do TCC I previa construção e reparo (§8) |
+| Algoritmo genético | Técnica mais comum na revisão de Abdipoor et al. (2023), pela flexibilidade; precedente com a mesma representação (Burke, Elliman e Weare, 1994) | §1 | justificada |
+| Abordagem *one-stage* | Viabilidade e qualidade otimizadas juntas (Lewis, 2008); as unárias saem pelo domínio e M ou Deb cuidam do resto | §1 | justificada |
 | Formato da ITC 2019 | Validador oficial, 19 restrições declarativas, benchmark mais usado, slots de 5 min | §2 | justificada |
 | Semana-tipo (`nrWeeks=1`) | A grade do curso se repete todas as semanas do semestre | §2 | justificada |
 | Modelo de coortes, sem o termo `student` | Turma fechada: o conflito de alunos vira `NotOverlap` na coorte | §5.3 | justificada |
@@ -40,7 +40,7 @@ decisão do autor.
 | Pesos do `<optimization>` | Padrão das instituições da ITC (Müller, Rudová e Müllerová, 2024) | §5.5 | justificada |
 | Parâmetros e penalidades das restrições suaves | Herdados do gerador da instância de exemplo | §5.4 | pendente |
 | Preferência de turno na v2 | Turno derivado da alocação original, sem ajuste manual | §5.5 | ressalva: o valor `penalty="6"` não tem justificativa |
-| Protocolo: R execuções e linha de base aleatória | Barr et al. (1995) | §6 | ressalva: R e teste estatístico diferem da proposta (§8) |
+| Protocolo: R execuções e linha de base aleatória | Barr et al. (1995) | §6 | ressalva: falta teste estatístico e R ainda não foi fixado |
 | Testes de conformidade | Cada fórmula da especificação verificada | §7 | justificada |
 
 ---
@@ -74,7 +74,7 @@ por três razões:
    real, com as particularidades do campus, é justamente o caso deste trabalho.
 2. Há precedente direto com a mesma representação (Burke, Elliman e Weare,
    1994).
-3. A proposta do TCC I já previa o AG como componente, no híbrido AG+TS (§8).
+3. O AG já era o componente principal da proposta do TCC I (§8).
 
 A mesma revisão registra a limitação conhecida: AGs nem sempre encontram
 soluções viáveis sob limite de tempo estrito (Abdipoor et al., 2023). O modelo
@@ -192,7 +192,7 @@ portanto não podem ser eliminadas por domínio:
 | Seleção | Torneio, k = 3 | Independe da escala da aptidão. Isso é essencial aqui: o termo `M·H(x)` gera valores de magnitudes muito diferentes entre indivíduos viáveis e inviáveis, o que colapsaria a pressão seletiva sob roleta. Análise comparativa dos esquemas em Goldberg e Deb (1991). |
 | Cruzamento | Uniforme, p = 0,5 por gene | Syswerda (1989). A codificação não tem estrutura posicional: genes adjacentes no vetor não são aulas relacionadas, logo blocos contíguos não são *building blocks* e o cruzamento de 1 ou 2 pontos não tem vantagem teórica. O cruzamento uniforme maximiza a mistura. |
 | Mutação | Reamostragem uniforme em D_i, taxa 1/n por gene | Preserva a viabilidade unária por construção (§3.2). A taxa 1/n é o padrão recomendado para codificações de comprimento n (Mühlenbein, 1992). A implementação sorteia em `{0,…,|D_i|−2}` e desloca, garantindo mudança efetiva do alelo. |
-| Linguagem | Python | Já fixada na proposta do TCC I (metodologia, implementação dos algoritmos). O ecossistema científico do Python oferece um framework evolutivo publicado (o DEAP, abaixo) e leitura de XML na biblioteca padrão, e o código fica curto e legível para quem avalia o trabalho. O custo é o desempenho de uma linguagem interpretada, que não impediu as execuções do protocolo experimental (`HISTORICO.md` §5). |
+| Linguagem | Python | Fixada desde a proposta do TCC I. O ecossistema científico do Python oferece um framework evolutivo publicado (o DEAP, abaixo) e leitura de XML na biblioteca padrão, e o código fica curto e legível para quem avalia o trabalho. O custo é o desempenho de uma linguagem interpretada, que não impediu as execuções do protocolo experimental (`HISTORICO.md` §5). |
 | Framework | DEAP | Fortin et al. (2012), *JMLR* 13:2171–2175. O objetivo declarado do DEAP é a prototipação rápida, com algoritmos explícitos e estruturas de dados transparentes: o laço do AG fica escrito no próprio projeto, e o DEAP fornece os tipos de indivíduo e aptidão e o registro dos operadores. Isso permitiu trocar peças sem abandonar o framework: a seleção por torneio é implementada no próprio módulo, e não pelo `selTournament` do DEAP, por uma razão de reprodutibilidade (`HISTORICO.md` §4.1), e a comparação entre indivíduos pode usar as regras de Deb (§5.2). Por ser publicado em periódico, o framework é citável como qualquer referência. |
 
 **Ressalva sobre a taxa de mutação.** A taxa 1/n por gene é aplicada só aos
@@ -205,8 +205,7 @@ ser aplicada a todo filho (`--pm 1`), ou o texto justifica o valor 0,2.
 ### 4.1 Valores dos parâmetros
 
 Os operadores acima têm justificativa; os valores numéricos dos parâmetros, não.
-São valores usuais, sem calibração. A proposta do TCC I prevê calibrá-los por
-planejamento fatorial fracionário (§8).
+São valores usuais, sem calibração.
 
 | Parâmetro | Valor padrão | Onde | Situação |
 |---|---|---|---|
@@ -216,7 +215,7 @@ planejamento fatorial fracionário (§8).
 | Probabilidade de mutação por indivíduo | 0,2 | `--pm` | pendente (ver a ressalva acima) |
 | Tamanho do torneio | 3 | `--torneio` | pendente; o tamanho controla a pressão seletiva (Goldberg e Deb, 1991) |
 | Tamanho da elite | 2 | `--elite` | pendente; basta 1 para a garantia de Rudolph (1994) |
-| Número de execuções | 10 | `--repeticoes` | pendente; a proposta do TCC I prevê 30 (§8) |
+| Número de execuções | 10 | `--repeticoes` | pendente |
 
 ## 5. Função objetivo
 
@@ -403,9 +402,10 @@ avaliações** (população × gerações), conforme Barr et al. (1995).
 
 A linha de base aleatória responde à pergunta mínima de qualquer
 metaheurística: o AG faz melhor que sortear o mesmo número de soluções? Ela não
-substitui a comparação com outros métodos nem com a grade da instituição, que a
-proposta do TCC I prevê (§8). O script também ainda não aplica teste
-estatístico; a proposta prevê o teste de Wilcoxon pareado (§8).
+substitui a comparação com a grade da instituição: a alocação original está
+marcada no XML, mas ainda não é avaliada pelo mesmo F. O script também não
+aplica teste estatístico, necessário para comparar os dois modos de comparação
+(escalar e Deb, §5.2) e as configurações de parâmetros (§4.1).
 
 A semente é parâmetro explícito (`ConfigAG.semente`), garantindo
 reprodutibilidade: duas
@@ -440,24 +440,19 @@ Os casos acrescentados depois cobrem a única opção fora da especificação, a
 regras de Deb (§5.2), inclusive a reprodutibilidade de uma execução do AG nesse
 modo.
 
-## 8. Relação com a proposta do TCC I
+## 8. Mudança de metodologia em relação ao TCC I
 
-A metodologia da monografia (`monografia/monografia-template1/metodologia.tex`)
-descreve a proposta do TCC I. A implementação atual difere dela nos pontos
-abaixo. Cada diferença precisa ser justificada no texto do TCC II, ou então a
-implementação precisa ser completada. Essa escolha é do autor.
+A metodologia da proposta do TCC I (`monografia/monografia-template1/metodologia.tex`)
+foi abandonada. O TCC II usa a implementação descrita neste documento. As
+principais mudanças, que o texto da monografia precisa refletir:
 
-| Proposta do TCC I | Implementação atual | O que falta |
-|---|---|---|
-| Modelo de Programação Linear Inteira Mista como referência de modelagem e documentação das restrições (Arias-Osorio e Mora-Esquivel, 2020) | Modelo declarativo no formato da ITC 2019, com validador oficial (§2) | Justificar a troca. Um argumento possível: o XML da ITC cumpre o papel de documentação formal das restrições, com semântica publicada e validador. |
-| Dois híbridos, AG+TS e SA+TS, com AG e SA puros como linha de base | Só o AG puro | Implementar a Busca Tabu e o SA, ou reformular o objetivo do trabalho. |
-| Construção de soluções factíveis seguida de intensificação; penalização só quando o reparo falhar (dois estágios, Almeida et al., 2023; Steiner, Pferschy e Schaerf, 2025) | *One-stage*: população aleatória, penalização por M ou regras de Deb (§1, §5.2) | Justificar a abordagem *one-stage* ou acrescentar a construção. |
-| Pesos definidos com a coordenação do curso | Pesos do padrão das instituições da ITC 2019 (§5.5) | Validar os pesos com a coordenação, ou registrar a justificativa pela ITC como decisão. |
-| Calibração por planejamento fatorial fracionário | Valores usuais, sem calibração (§4.1) | Fazer a calibração ou justificar os valores. |
-| Trinta execuções independentes por configuração | Padrão de 10 (`--repeticoes`) | Rodar com `--repeticoes 30`. |
-| Métricas: função objetivo, tempo e taxa de violação das restrições fracas | O experimento registra F, tempo e os termos de F; não há taxa percentual de violação das fracas | Definir e calcular a taxa. |
-| Teste de Wilcoxon pareado entre os híbridos, α = 0,05 | Nenhum teste estatístico | Aplicar o teste às comparações do capítulo de resultados. |
-| Grade atual da instituição como linha de base | Linha de base aleatória; a alocação original está marcada no XML, mas não é avaliada | Avaliar a alocação original com o mesmo F, o que também é o critério de calibração dos pesos da ITC (§5.5). |
+| Proposta do TCC I | TCC II |
+|---|---|
+| Modelo de Programação Linear Inteira Mista como referência de modelagem (Arias-Osorio e Mora-Esquivel, 2020) | Modelo declarativo no formato da ITC 2019, com validador oficial (§2) |
+| Dois híbridos, AG+TS e SA+TS, com AG e SA puros como linha de base | AG puro, com duas formas de comparar indivíduos: escalar F e regras de Deb (§5.2) |
+| Construção de soluções factíveis seguida de reparo (dois estágios, Almeida et al., 2023; Steiner, Pferschy e Schaerf, 2025) | *One-stage*: restrição de domínio para as unárias e M ou Deb para as demais (§1, §3.2) |
+| Pesos definidos com a coordenação do curso | Pesos do padrão das instituições da ITC 2019 (§5.5) |
+| Comparação entre os híbridos pelo teste de Wilcoxon | Comparações do AG consigo mesmo (escalar e Deb, configurações de parâmetros) e com a linha de base aleatória (§6) |
 
 ---
 
