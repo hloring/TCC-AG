@@ -8,7 +8,8 @@ Cada caso reproduz uma das fórmulas da seção 3.5 de Müller, Rudová e Mülle
 import random
 import sys
 
-from ag_tupc.avaliacao import Avaliador, Parametros
+from ag_tupc.ag import AGTimetabling, ConfigAG
+from ag_tupc.avaliacao import Avaliador, Custo, Parametros
 from ag_tupc.dominios import Alelo, construir_dominios
 from ag_tupc.leitor import ler_instancia
 from ag_tupc.modelo import (
@@ -108,6 +109,8 @@ checa(
 )
 checa(v("WorkDay", (20,), [a, d]) == 0, "WorkDay(20): span 90..110 = 20 <= 20")
 checa(v("WorkDay", (19,), [a, d]) == 1, "WorkDay(19) viola")
+jornada_longa = [al("1000000", 84, 20), al("1000000", 90, 20), al("1000000", 199, 20)]
+checa(v("WorkDay", (126,), jornada_longa) == 2, "WorkDay(126) por par: A-C e B-C violam")
 checa(v("MinGap", (0,), [a, d]) == 0, "MinGap(0) ok com aulas coladas")
 checa(v("MinGap", (5,), [a, d]) == 1, "MinGap(5) viola com lacuna 0")
 
@@ -145,7 +148,7 @@ z = al("1000000", 104, 10, sala="Y")
 checa(v("SameAttendees", (), [x, y]) == 1, "lacuna 2 < deslocamento 4 -> viola")
 checa(v("SameAttendees", (), [x, z]) == 0, "lacuna 4 >= deslocamento 4 -> ok")
 
-print("== leitor + domínios + ociosidade ==")
+print("== leitor + domínios + avaliação ==")
 inst = ler_instancia("../dados/instancia_exemplo.xml")
 dom = construir_dominios(inst)
 checa(inst.n_aulas == 29, f"29 aulas lidas (obtido {inst.n_aulas})")
@@ -158,24 +161,34 @@ sem_indisp = all(
 )
 checa(sem_indisp, "poda de domínio elimina todo par (tempo, sala) indisponível")
 
-coortes = {}
-for aid in inst.ordem_aulas:
-    coortes.setdefault(aid.split("_")[0], []).append(aid)
-av = Avaliador(inst, dom, coortes, Parametros(folga_tolerada=3, teto_lacuna=288))
-
-# ociosidade em uma atribuição construída à mão: M1-M2 e M5-M6 na segunda
-manual = [al("1000000", 84, 20), al("1000000", 130, 20)]
-av2 = Avaliador(inst, dom, {"g": inst.ordem_aulas[:2]}, Parametros(folga_tolerada=3))
-av2.coortes = {"g": [0, 1]}
-checa(av2.ociosidade(manual) == 26, f"lacuna M2->M5 = 26 slots (obtido {av2.ociosidade(manual)})")
-manual2 = [al("1000000", 84, 20), al("1000000", 107, 20)]
-checa(av2.ociosidade(manual2) == 0, "lacuna de 3 slots é intervalo regular, não ociosidade")
+av = Avaliador(inst, dom, Parametros())
 
 rng = random.Random(1)
 ind = [rng.randrange(len(d)) for d in dom]
 c = av.custo(ind)
-checa(c.ociosidade >= 0 and c.total_rigidas >= 0, f"custo de indivíduo aleatório: {c}")
+checa(c.total_rigidas >= 0 and c.suave >= 0, f"custo de indivíduo aleatório: {c}")
 checa(av.M > 0, f"fator de dominância estimado M = {av.M:.0f}")
+
+print("== regras de viabilidade de Deb (2000) ==")
+viavel_ruim = Custo(penal_sala=1000, penal_distribuicao=500)
+inviavel_bom = Custo(violacoes_rigidas=1)
+inviavel_pior = Custo(violacoes_rigidas=1, conflitos_sala=1)
+checa(
+    av.chave_deb_de_custo(viavel_ruim) < av.chave_deb_de_custo(inviavel_bom),
+    "Deb: viável de objetivo alto vem antes de inviável de objetivo baixo",
+)
+checa(
+    av.chave_deb_de_custo(inviavel_bom) < av.chave_deb_de_custo(inviavel_pior),
+    "Deb: entre inviáveis, menos violações vem antes",
+)
+av_deb = Avaliador(inst, dom, Parametros(regras_viabilidade=True))
+cfg_curta = ConfigAG(tamanho_populacao=20, geracoes=10, semente=7)
+r1 = AGTimetabling(av_deb, cfg_curta).executar(verboso=False)
+r2 = AGTimetabling(av_deb, cfg_curta).executar(verboso=False)
+checa(
+    list(r1[0]) == list(r2[0]) and str(r1[1]) == str(r2[1]),
+    "Deb: mesma semente reproduz o mesmo melhor indivíduo",
+)
 
 print()
 if FALHAS:

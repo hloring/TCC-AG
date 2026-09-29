@@ -3,7 +3,45 @@
 Documento que justifica cada decisão de projeto do código contra
 a literatura. A numeração das seções acompanha a ordem de execução: formulação →
 formato de dados → representação → operadores → função objetivo → protocolo
-experimental.
+experimental → validação. O §0 resume todas as escolhas e a situação de cada
+uma, e o §8 registra a mudança de metodologia em relação à proposta do TCC I.
+
+## 0. Quadro das escolhas
+
+Toda escolha usada no código, com a justificativa resumida e a seção onde ela é
+desenvolvida. Na coluna "Situação", **justificada** quer dizer que há argumento
+e referência; **ressalva** quer dizer que a justificativa existe, mas há um
+ponto a resolver; **pendente** quer dizer que falta a justificativa, que é uma
+decisão do autor.
+
+| Escolha | Justificativa resumida | Seção | Situação |
+|---|---|---|---|
+| Metaheurística em vez de método exato | Timetabling é NP-completo (Even, Itai e Shamir, 1976) | §1 | justificada |
+| Algoritmo genético | Técnica mais comum na revisão de Abdipoor et al. (2023), pela flexibilidade; precedente com a mesma representação (Burke, Elliman e Weare, 1994) | §1 | justificada |
+| Abordagem *one-stage* | Viabilidade e qualidade otimizadas juntas (Lewis, 2008); as unárias saem pelo domínio e M ou Deb cuidam do resto | §1 | justificada |
+| Formato da ITC 2019 | Validador oficial, 19 restrições declarativas, benchmark mais usado, slots de 5 min | §2 | justificada |
+| Semana-tipo (`nrWeeks=1`) | A grade do curso se repete todas as semanas do semestre | §2 | justificada |
+| Modelo de coortes, sem o termo `student` | Turma fechada: o conflito de alunos vira `NotOverlap` na coorte | §5.3 | justificada |
+| Codificação direta | Domínio de cada aula já enumerado no XML; decodificação O(1) | §3.1 | justificada |
+| Restrição de domínio para as unárias | Preserva a viabilidade e dispensa um peso (Coello Coello, 2002) | §3.2 | justificada |
+| Geminação pelo domínio | Cada opção `<time>` já é um bloco de dois horários | §3.2 | ressalva: confirmar o sentido de "aulas casadas" |
+| AG geracional com elitismo | AG canônico (Goldberg, 1989); convergência com elitismo (Rudolph, 1994) | §4 | justificada |
+| Seleção por torneio | Independe da escala de F (Goldberg e Deb, 1991) | §4 | justificada |
+| Cruzamento uniforme | Codificação sem estrutura posicional (Syswerda, 1989) | §4 | justificada |
+| Mutação por reamostragem no domínio | Preserva a viabilidade unária | §4 | ressalva: a taxa efetiva não é 1/n (§4) |
+| Valores dos parâmetros do AG | Valores usuais, sem calibração | §4.1 | pendente |
+| Python | Fixado na proposta do TCC I; ecossistema com o DEAP | §4 | justificada |
+| DEAP | Framework publicado, com algoritmos explícitos e peças trocáveis | §4 | justificada |
+| Torneio implementado no projeto | Reprodutibilidade pela semente | §4, §6 | justificada |
+| F = M·H + S, com S da ITC 2019 | Mesma nota do validador oficial, exceto o termo de alunos | §5.1 | justificada |
+| Lacunas só pelo `MaxBreaks` | Critério declarado na instância, sem termo próprio | §5.1 | justificada |
+| Fator M estimado da instância | Evita M mal dimensionado (Coello Coello, 2002) | §5.2 | justificada |
+| Regras de Deb (opção `--deb`) | Dispensam M; contraprova experimental | §5.2 | justificada |
+| Pesos do `<optimization>` | Padrão das instituições da ITC (Müller, Rudová e Müllerová, 2024) | §5.5 | justificada |
+| Parâmetros e penalidades das restrições suaves | Herdados do gerador da instância de exemplo | §5.4 | pendente |
+| Preferência de turno na v2 | Turno derivado da alocação original, sem ajuste manual | §5.5 | ressalva: o valor `penalty="6"` não tem justificativa |
+| Protocolo: R execuções e linha de base aleatória | Barr et al. (1995) | §6 | ressalva: falta teste estatístico e R ainda não foi fixado |
+| Testes de conformidade | Cada fórmula da especificação verificada | §7 | justificada |
 
 ---
 
@@ -12,11 +50,8 @@ experimental.
 O *University Course Timetabling Problem* (UCTP) consiste em atribuir a cada
 evento acadêmico um horário e uma sala, respeitando restrições rígidas de
 recurso e otimizando critérios de qualidade. A versão de decisão do problema de
-timetabling é NP-completa já em formulações bastante simplificadas: Even, Itai e
-Shamir (1976) provaram a NP-completude do *class-teacher timetabling* com
-disponibilidades pré-atribuídas, e Cooper e Kingston (1996) estenderam o
-resultado a variantes que cobrem essencialmente todas as formulações
-universitárias práticas. Isso justifica o recurso a metaheurísticas em vez de
+timetabling é NP-completa já em formulações bastante simplificadas (Even, Itai e
+Shamir, 1976). Isso justifica o recurso a metaheurísticas em vez de
 métodos exatos: para instâncias reais o espaço de busca é intratável
 (na instância de exemplo deste repositório, ≈10⁴⁴ combinações com apenas 29
 aulas).
@@ -25,13 +60,26 @@ O levantamento de Lewis (2008) classifica as metaheurísticas para timetabling e
 três famílias (*one-stage*, *two-stage* e *relaxation*). A abordagem adotada
 aqui é *one-stage*: viabilidade e qualidade são otimizadas simultaneamente, com
 as restrições rígidas dominando a função de aptidão via fator de escala (§5.2).
-Schaerf (1999) e Burke e Petrovic (2002) fornecem o panorama geral do campo.
+O precedente direto de AG para timetabling universitário é Burke, Elliman e
+Weare (1994), cuja representação é a adotada aqui (§3.1).
 
-O uso específico de algoritmos genéticos em timetabling educacional tem
-precedentes diretos: Abramson e Abela (1991) para escolas, Colorni, Dorigo e
-Maniezzo (1998) em comparação com *simulated annealing* e busca tabu, Burke,
-Elliman e Weare (1994, 1995) para timetabling universitário com representação
-direta, e Beligiannis et al. (2008) para o caso grego com objetivo multicritério.
+**Por que um algoritmo genético.** Entre as metaheurísticas, o AG foi escolhido
+por três razões:
+
+1. Na revisão de Abdipoor et al. (2023), as abordagens baseadas em AG foram as
+   técnicas mais comuns do levantamento, o que os autores atribuem à
+   flexibilidade do AG para se adaptar a instâncias diferentes. Chen et al.
+   (2021) observam, no mesmo sentido, que os métodos do estado da arte são pouco
+   usados em instituições reais, talvez pela pouca flexibilidade. Uma instância
+   real, com as particularidades do campus, é justamente o caso deste trabalho.
+2. Há precedente direto com a mesma representação (Burke, Elliman e Weare,
+   1994).
+3. O AG já era o componente principal da proposta do TCC I (§8).
+
+A mesma revisão registra a limitação conhecida: AGs nem sempre encontram
+soluções viáveis sob limite de tempo estrito (Abdipoor et al., 2023). O modelo
+responde a isso de duas formas: elimina as restrições unárias pelo domínio
+(§3.2) e faz a viabilidade dominar a aptidão (§5.2).
 
 ## 2. Formato de dados: ITC 2019
 
@@ -47,10 +95,25 @@ metodológicos:
 3. **Separação entre dados e código.** Restrições são declaradas em XML, não
    codificadas no algoritmo — o coordenador altera a grade sem tocar no AG.
 
-O relatório pós-competição de Müller, Rudová e Müllerová (2024, *Journal of
-Scheduling*) descreve as instâncias reais e os resultados dos finalistas, e serve
-de referência para a ordem de grandeza esperada. O sistema de referência
-(UniTime), do qual a competição deriva, é descrito em Müller e Rudová (2016).
+A escolha acompanha a literatura recente. Na revisão de Abdipoor et al. (2023),
+os conjuntos da ITC são os benchmarks mais usados para o UCTP. A edição de 2019
+é a mais recente e a mais complexa, e os autores apontam o número ainda pequeno
+de publicações sobre ela como uma lacuna de pesquisa. Chen et al. (2021) também
+sugerem avaliar os métodos nesse conjunto. Dunke e Nickel (2023) observam que a
+edição de 2019 foi concebida para aproximar o problema da realidade, com
+resolução de cinco minutos. Steiner, Pferschy e Schaerf (2025) a descrevem como
+amplamente reconhecida pela diversidade de características de timetabling que
+abrange.
+
+A resolução de cinco minutos pesa em favor da ITC 2019 frente a formatos com
+períodos discretos de tamanho fixo, como o da ITC 2007. Ela representa
+diretamente a malha do campus: blocos de durações diferentes (M2–M3 atravessa o
+intervalo de 15 min) e a lacuna real entre turnos (ver a observação abaixo).
+
+**Semana-tipo.** A instância usa `nrWeeks="1"`: a grade do curso se repete
+todas as semanas do semestre, então distinguir semanas não acrescentaria
+informação. O formato continua permitindo calendários por semana, caso a
+instituição precise deles.
 
 Detalhes de implementação decorrentes da especificação, todos verificados na
 suíte de testes:
@@ -89,8 +152,7 @@ torna a decodificação O(1) por gene e dispensa heurística de construção.
 
 Restrições **unárias** — tempo permitido, sala permitida, sala disponível
 naquele horário — são eliminadas na construção de D_i (`construir_dominios`),
-não penalizadas na aptidão. Michalewicz (1996,
-cap. 15) e Coello Coello (2002, §3.2) classificam essa estratégia como
+não penalizadas na aptidão. Coello Coello (2002, §3.2) classifica essa estratégia como
 *preserving feasibility of solutions*: quando a restrição é local a um único
 gene e o conjunto viável desse gene é enumerável, restringir o domínio é
 estritamente melhor que penalizar, porque (i) reduz o espaço de busca, (ii)
@@ -100,6 +162,17 @@ calibração de mais um peso de penalidade.
 O operador de mutação sorteia dentro de D_i, de modo que a viabilidade unária é
 **invariante** de toda a busca: nenhum indivíduo inviável nesse sentido é jamais
 gerado.
+
+**Encontros geminados.** O mesmo argumento cobre as aulas "casadas", isto é,
+dois horários seguidos da mesma disciplina. Em vez de uma restrição que prenda
+um horário ao outro (`SameDays` + `WorkDay`, penalizada ou rígida), cada opção
+`<time>` da aula já é um bloco de dois horários: M1–M2, M3–M4, ou M2–M3
+atravessando o intervalo de 15 min (23 slots). Assim, a geminação é garantida
+pelo domínio e nenhuma solução a viola. Na instância 2026/1, 91 das 93 aulas
+são blocos. As duas exceções, TCC I (EC9) e TCC II (EC10), têm um único horário
+semanal em todas as 28 opções, o que corresponde à alocação original. O script
+`dados/ajustar_instancia_2026_1.py` lista essas exceções a cada regeneração da
+instância.
 
 ### 3.3 O que sobra para a aptidão
 
@@ -115,58 +188,111 @@ portanto não podem ser eliminadas por domínio:
 
 | Operador | Escolha | Justificativa |
 |---|---|---|
-| Modelo | Geracional com elitismo | AG canônico (Holland, 1975; Goldberg, 1989). Elitismo de De Jong (1975) torna monotônica a série do melhor indivíduo; Rudolph (1994) mostra que o AG canônico *sem* elitismo não converge ao ótimo global, e que a retenção do melhor é suficiente para a convergência. |
+| Modelo | Geracional com elitismo | AG canônico (Goldberg, 1989). O elitismo torna monotônica a série do melhor indivíduo; Rudolph (1994) mostra que o AG canônico *sem* elitismo não converge ao ótimo global, e que a retenção do melhor é suficiente para a convergência. |
 | Seleção | Torneio, k = 3 | Independe da escala da aptidão. Isso é essencial aqui: o termo `M·H(x)` gera valores de magnitudes muito diferentes entre indivíduos viáveis e inviáveis, o que colapsaria a pressão seletiva sob roleta. Análise comparativa dos esquemas em Goldberg e Deb (1991). |
 | Cruzamento | Uniforme, p = 0,5 por gene | Syswerda (1989). A codificação não tem estrutura posicional: genes adjacentes no vetor não são aulas relacionadas, logo blocos contíguos não são *building blocks* e o cruzamento de 1 ou 2 pontos não tem vantagem teórica. O cruzamento uniforme maximiza a mistura. |
-| Mutação | Reamostragem uniforme em D_i, taxa 1/n por gene | Preserva a viabilidade unária por construção (§3.2). A taxa 1/n é o padrão recomendado para codificações de comprimento n (Mühlenbein, 1992; Bäck, 1993). A implementação sorteia em `{0,…,|D_i|−2}` e desloca, garantindo mudança efetiva do alelo. |
-| Framework | DEAP | Fortin et al. (2012), *JMLR* 13:2171–2175. A seleção por torneio é implementada no próprio módulo, e não pelo `selTournament` do DEAP, por uma razão de reprodutibilidade explicada em `HISTORICO.md` §4.1. |
+| Mutação | Reamostragem uniforme em D_i, taxa 1/n por gene | Preserva a viabilidade unária por construção (§3.2). A taxa 1/n é o padrão recomendado para codificações de comprimento n (Mühlenbein, 1992). A implementação sorteia em `{0,…,|D_i|−2}` e desloca, garantindo mudança efetiva do alelo. |
+| Linguagem | Python | Fixada desde a proposta do TCC I. O ecossistema científico do Python oferece um framework evolutivo publicado (o DEAP, abaixo) e leitura de XML na biblioteca padrão, e o código fica curto e legível para quem avalia o trabalho. O custo é o desempenho de uma linguagem interpretada, que não impediu as execuções do protocolo experimental (`HISTORICO.md` §5). |
+| Framework | DEAP | Fortin et al. (2012), *JMLR* 13:2171–2175. O objetivo declarado do DEAP é a prototipação rápida, com algoritmos explícitos e estruturas de dados transparentes: o laço do AG fica escrito no próprio projeto, e o DEAP fornece os tipos de indivíduo e aptidão e o registro dos operadores. Isso permitiu trocar peças sem abandonar o framework: a seleção por torneio é implementada no próprio módulo, e não pelo `selTournament` do DEAP, por uma razão de reprodutibilidade (`HISTORICO.md` §4.1), e a comparação entre indivíduos pode usar as regras de Deb (§5.2). Por ser publicado em periódico, o framework é citável como qualquer referência. |
+
+**Ressalva sobre a taxa de mutação.** A taxa 1/n por gene é aplicada só aos
+filhos sorteados para mutação, com probabilidade `prob_mutacao = 0,2`
+(`ConfigAG`). A taxa efetiva por gene é, portanto, 0,2/n, e um filho recebe em
+média 0,2 alteração. A recomendação de Mühlenbein (1992) é de 1/n por gene em
+cada filho, isto é, uma alteração em média. **Pendente:** ou a mutação passa a
+ser aplicada a todo filho (`--pm 1`), ou o texto justifica o valor 0,2.
+
+### 4.1 Valores dos parâmetros
+
+Os operadores acima têm justificativa; os valores numéricos dos parâmetros, não.
+São valores usuais, sem calibração.
+
+| Parâmetro | Valor padrão | Onde | Situação |
+|---|---|---|---|
+| Tamanho da população | 100 (`ag_tupc.main`); 120 (`experimento.py`) | `--populacao` | pendente; os dois scripts deveriam usar o mesmo padrão |
+| Número de gerações | 300 | `--geracoes` | pendente |
+| Probabilidade de cruzamento | 0,9 | `--pc` | pendente |
+| Probabilidade de mutação por indivíduo | 0,2 | `--pm` | pendente (ver a ressalva acima) |
+| Tamanho do torneio | 3 | `--torneio` | pendente; o tamanho controla a pressão seletiva (Goldberg e Deb, 1991) |
+| Tamanho da elite | 2 | `--elite` | pendente; basta 1 para a garantia de Rudolph (1994) |
+| Número de execuções | 10 | `--repeticoes` | pendente |
 
 ## 5. Função objetivo
 
 ### 5.1 Forma
 
-    F(x) = W_o · Ocio(x)  +  M · H(x)  +  S(x)                          (minimizar)
+    F(x) = M · H(x)  +  S(x)                                           (minimizar)
 
     S(x) = w_t · Σᵢ p_tempo(xᵢ) + w_r · Σᵢ p_sala(xᵢ) + w_d · Σ_{c∈C_s} pen_c · v_c(x)
 
     H(x) = Σ_{c∈C_r} v_c(x) + ConflitosDeSala(x)
 
-* `Ocio(x)` — soma, por coorte, dia e semana, das lacunas de relógio entre aulas
-  consecutivas, com dois parâmetros: `folga_tolerada` (lacunas até esse valor são
-  o intervalo regular entre períodos e não contam) e `teto_lacuna` (lacunas
-  acima desse valor podem ser desconsideradas — opção institucional para não
-  contabilizar o almoço; o padrão conta tudo).
 * `w_t`, `w_r`, `w_d` — pesos do elemento `<optimization>` da instância
-  (Müller et al., 2018, §3.6).
+  (Müller et al., 2018, §3.6). Valores padrão, significado e valores utilizados
+  de todos os pesos na §5.5.
 * `v_c` — contagem de violações da §3.5 da especificação.
 
-Minimizar lacunas entre aulas é critério recorrente na literatura de timetabling
-(Schaerf, 1999; MirHassani, 2006, que o modela como *idle time* em programação
-inteira). Na própria ITC 2019 o análogo é a família `MaxBreaks`, que limita o
-número de intervalos por dia. A diferença é de granularidade: `MaxBreaks` conta
-*quantos* intervalos existem; `Ocio` mede *quanto tempo* eles somam — que é
-exatamente a grandeza que este trabalho minimiza.
+S(x) é a função objetivo da ITC 2019 sem o termo de alunos (§5.3); o termo M·H
+trata a viabilidade (§5.2).
+
+**Decisão: as lacunas entre aulas são penalizadas única e exclusivamente pelo
+`MaxBreaks`.** Na ITC 2019, as lacunas são tratadas pela família `MaxBreaks`,
+que limita o número de intervalos por dia. O modelo usa esse critério, que é o
+declarado na instância, sem acrescentar um termo próprio à função objetivo da
+competição. Os resultados de `HISTORICO.md` §5 foram obtidos antes desta
+decisão, com uma versão da função objetivo que tinha um termo a mais.
+
+Consequências da decisão:
+
+* lacunas de menos de 1 h (menos de 12 slots) não custam nada;
+* das lacunas de 1 h ou mais, só a 3ª em diante no mesmo dia custa, pois
+  `MaxBreaks(2,12)` admite duas por dia;
+* as lacunas dos professores deixam de custar, porque `MaxBreaks` só está
+  declarado para as 20 coortes de alunos.
 
 ### 5.2 Fator de dominância M
 
-`M` é escolhido de modo que `M > sup(W_o·Ocio + S)`, cota estimada
+`M` é escolhido de modo que `M > sup(S)`, cota estimada
 automaticamente em `_estimar_dominancia`. Com isso, qualquer solução viável
 domina qualquer solução inviável, e a ordem lexicográfica
 "viabilidade antes de qualidade" fica induzida por um escalar único.
 
-É a **penalidade estática de alta magnitude**, discutida por Richardson et al.
-(1989) — que alertam justamente para o risco de M mal dimensionado: pequeno
-demais e a busca converge para inviáveis; grande demais e a superfície de
-aptidão vira um platô que não distingue graus de inviabilidade. Estimar M a
-partir das cotas da própria instância, em vez de fixá-lo por tentativa, é a
-resposta direta a esse alerta. Coello Coello (2002) sistematiza a família de
-técnicas.
+É a **penalidade estática de alta magnitude** (Coello Coello, 2002, §3.1), cujo
+risco conhecido é M mal dimensionado: pequeno demais e a busca converge para
+inviáveis; grande demais e a superfície de aptidão vira um platô que não
+distingue graus de inviabilidade. Estimar M a partir das cotas da própria
+instância, em vez de fixá-lo por tentativa, responde a esse risco.
 
 A alternativa **sem parâmetro** são as regras de viabilidade de Deb (2000):
 comparar dois indivíduos por (i) viável antes de inviável, (ii) entre inviáveis,
-menor violação, (iii) entre viáveis, menor objetivo. Está implementada
-(`Avaliador.chave_deb`) para comparação empírica no capítulo de resultados —
-com seleção por torneio, ela é substituível diretamente no operador.
+menor violação, (iii) entre viáveis, menor objetivo. Está ligada ao AG pela
+opção `--deb`: a chave `Avaliador.chave_deb_de_custo` substitui F no torneio, na
+escolha da elite e no registro do melhor indivíduo (`AGTimetabling._chave`).
+
+**Por que as regras de Deb.** São quatro razões:
+
+1. Dispensam o parâmetro M, o que responde diretamente ao objetivo de evitar
+   ponderações manuais (`notas.md`, item 6).
+2. Eliminam o risco de M mal dimensionado, que a estimativa automática só
+   reduz.
+3. Servem de contraprova no capítulo de resultados. O modo padrão continua
+   sendo o escalar F; se os dois modos chegam a soluções equivalentes, a
+   penalização escalar fica justificada empiricamente.
+4. Encaixam na seleção já usada. Deb (2000) propôs as regras para o torneio, que
+   só precisa comparar pares de indivíduos, sem um valor numérico de aptidão.
+
+**O que esperar da comparação.** Como M > sup(S), o escalar F já ordena os
+indivíduos lexicograficamente por (H, S): se H(a) < H(b), então
+F(a) < M·H(a) + M ≤ M·H(b) ≤ F(b). As regras de Deb ordenam por
+(H, S se H = 0). A única diferença está entre dois inviáveis com o mesmo número
+de violações: F desempata pelo custo suave, e Deb os considera empatados (no
+torneio, vence o primeiro sorteado). A diferença tende a aparecer nas primeiras
+gerações, antes de a população ficar viável, e deve ser modesta.
+
+**Adaptação ao modelo.** Deb (2000) mede a violação pela soma das magnitudes das
+restrições violadas. Aqui a violação é H(x), uma contagem inteira (violações de
+distribuição rígidas mais conflitos de sala), o que torna os empates entre
+inviáveis mais frequentes que no artigo original.
 
 ### 5.3 O critério `student` da ITC
 
@@ -196,29 +322,75 @@ As demais restrições de distribuição da instância são rígidas: 42 `NotOve
 (22 professores e 20 coortes) e 26 `DifferentDays` (encontros da mesma
 disciplina em dias diferentes).
 
-Fora do XML, o outro critério de qualidade é a ociosidade (§5.1). Cada slot de
-lacuna acima de 15 min custa `W_o = 1`, ou seja, 12 por hora. Sem `--coortes`, a
-ociosidade é medida sobre os 42 grupos de `NotOverlap` rígidos
-(`coortes_de_restricoes`), isto é, as 20 coortes **e** os 22 professores.
-
 Observações sobre a tabela:
 
 * **Escala relativa.** Uma hora de carga excedente custa 480, um intervalo a
-  mais custa 30, uma hora de ociosidade custa 12 e uma troca de sala custa 2. As
-  penalidades e os pesos do `<optimization>` impõem essa hierarquia sem que ela
-  esteja justificada.
+  mais custa 30, um par de aulas numa jornada longa custa 20 e uma troca de
+  sala custa 2. As penalidades e os pesos do `<optimization>` impõem essa
+  hierarquia sem que ela esteja justificada.
 * **Origem dos valores.** Os parâmetros 60, 12 e 126 e as penalidades 4, 3 e 2
   são os mesmos fixados em `dados/gerar_instancia_exemplo.py`, onde aparecem sem
   justificativa. A única diferença é `MaxBreaks`, que no exemplo é `(1,12)`. O
   script que gerou a instância 2026/1 não está no repositório.
-* **Sobreposição com a ociosidade.** `MaxBreaks` e `Ocio` medem as mesmas
-  lacunas com granularidades diferentes (§5.1). Uma janela de 1 h ou mais pode
-  ser penalizada nos dois termos.
+* **Lacunas: só `MaxBreaks`.** As lacunas entre aulas são penalizadas única e
+  exclusivamente pelo `MaxBreaks`, porque é o critério declarado na instância;
+  as restrições do XML são preservadas como vêm (§2, separação entre dados e
+  código). Ver §5.1.
 * **Contagem por pares.** `WorkDay` é binarizável: a penalidade cresce com o
   número de pares de aulas violados, e não com o número de dias violados.
-* **Abrangência diferente.** As três restrições de distribuição suaves valem só
-  para as 20 coortes de alunos. A ociosidade inclui também as lacunas dos
-  professores.
+* **Abrangência.** As três restrições de distribuição suaves valem só para as
+  20 coortes de alunos. As lacunas dos professores não são penalizadas.
+
+### 5.5 Pesos da função objetivo
+
+Os pesos são os multiplicadores dos termos de F (§5.1). As penalidades
+declaradas em cada opção `<time>` e `<room>` e em cada restrição suave (§5.4)
+não são pesos: são os dados que os pesos multiplicam, de modo que o custo de um
+evento em F é sempre peso × penalidade. Só as proporções entre esses custos
+importam: multiplicar todos os pesos pela mesma constante não muda qual solução
+é melhor.
+
+A coluna "Padrão no código" traz o valor usado quando a instância ou a linha de
+comando não informa o peso. A especificação da ITC 2019 não define padrão para
+os pesos do `<optimization>`: cada instância declara os seus (Müller, Rudová e
+Müllerová, 2018, §3.6). Como referência externa, a coluna "ITC 2019" resume a
+Tabela 5 de Müller, Rudová e Müllerová (2024), com os pesos das instituições da
+competição: faixa e mediana sobre as 13 linhas da tabela, que agrupa as
+instâncias por instituição.
+
+| Peso | Onde é definido | O que representa | Padrão no código | ITC 2019 (faixa; mediana) | Valor utilizado |
+|---|---|---|---|---|---|
+| `w_t` (`time`) | `<optimization time>` | Importância das preferências de horário. Multiplica a soma das `penalty` das opções `<time>` escolhidas. | 1 | 1 a 60; 3 | 1 na 2026/1, sem efeito, porque todas as opções têm `penalty="0"`. 3 na v2 (mediana da ITC), isto é, 18 por aula fora do turno de origem da coorte. |
+| `w_r` (`room`) | `<optimization room>` | Importância das preferências de sala. Multiplica a soma das `penalty` das opções `<room>` escolhidas. | 1 | 1 em todas | 2 na 2026/1, isto é, 2 por aula fora da sala original. 1 na v2 (valor de todas as instituições da ITC), isto é, 1 por aula. |
+| `w_d` (`distribution`) | `<optimization distribution>` | Importância das restrições de distribuição suaves. Multiplica Σ pen_c · v_c. | 1 | 5 a 30; 12 | 10 |
+| `w_s` (`student`) | `<optimization student>` | Importância dos conflitos de alunos. | 1 (lido, mas não usado; §5.3) | 4 a 100; 7 (ausente em 3 instituições) | 1, sem efeito no modelo de coortes. |
+| `M` | `_estimar_dominancia`, ou `--fator-dominancia` | Não é peso de qualidade: multiplica as violações rígidas para que a viabilidade venha antes da qualidade (§5.2). | estimado a partir da instância | não existe na ITC, que só pontua soluções viáveis | estimado: 77299 na 2026/1 e 78475 na v2. |
+
+Leitura dos valores utilizados frente à ITC 2019:
+
+* **Os pesos da ITC são institucionais.** Segundo os autores, eles foram
+  ajustados para que as soluções da competição correspondessem às produzidas
+  pelo UniTime em cada instituição (Müller, Rudová e Müllerová, 2024, §5.7). Não
+  há, portanto, um valor correto a copiar. O que se pode importar é o critério
+  de calibração: comparar a solução do AG com a alocação aceita pela instituição.
+* **Horário e sala.** Em todas as instituições da tabela, `room` vale 1 e `time`
+  vale no mínimo o mesmo, o que os autores atribuem ao horário ser em geral mais
+  importante que a sala. Na 2026/1, `time=1` e `room=2` invertem essa relação,
+  sem efeito prático, porque nenhuma opção de horário é penalizada. A v2 adota o
+  padrão da ITC, `time=3` (mediana) e `room=1` (valor de todas as
+  instituições), aplicado por `dados/ajustar_instancia_2026_1.py`: uma aula fora
+  do turno custa 18 e uma troca de sala custa 1.
+* **Distribuição.** `distribution=10` está dentro da faixa da ITC. Os autores
+  observam que o peso alto das restrições de distribuição compensa, em parte,
+  penalidades médias menores. Na 2026/1 acontece o contrário: o `MaxDayLoad`
+  conta slots excedentes, e as penalidades já são grandes antes do peso. Na
+  solução de `resultados/instancia_2026_1_versao_1`, o `MaxDayLoad` das duas
+  coortes de EC5 soma 3200 em F, contra 112 das trocas de sala e 0 de
+  `MaxBreaks` e `WorkDay`. Esse valor é o mínimo possível para elas: 34
+  horários semanais (340 slots) em 5 dias excedem 5 × 60 slots em pelo menos 40.
+* **Sem referência externa.** `M` não tem correspondente na ITC e é estimado a
+  partir da instância (§5.2). Fora ele, F não tem termo próprio: é a formulação
+  da competição (§5.1).
 
 ## 6. Protocolo experimental
 
@@ -226,10 +398,14 @@ Metaheurísticas são estocásticas: uma execução isolada não é evidência. 
 `experimento.py` implementa o protocolo padrão — R execuções independentes com
 sementes distintas, reportando média, desvio-padrão, mínimo e máximo, e
 comparando contra uma linha de base aleatória com o **mesmo orçamento de
-avaliações** (população × gerações). Referências de método: Barr et al. (1995),
-*Designing and reporting on computational experiments with heuristic methods*,
-*Journal of Heuristics* 1:9–32; e Rossi-Doria et al. (2003), que comparam
-metaheurísticas sobre timetabling sob orçamento controlado.
+avaliações** (população × gerações), conforme Barr et al. (1995).
+
+A linha de base aleatória responde à pergunta mínima de qualquer
+metaheurística: o AG faz melhor que sortear o mesmo número de soluções? Ela não
+substitui a comparação com a grade da instituição: a alocação original está
+marcada no XML, mas ainda não é avaliada pelo mesmo F. O script também não
+aplica teste estatístico, necessário para comparar os dois modos de comparação
+(escalar e Deb, §5.2) e as configurações de parâmetros (§4.1).
 
 A semente é parâmetro explícito (`ConfigAG.semente`), garantindo
 reprodutibilidade: duas
@@ -254,59 +430,68 @@ relatar não só o melhor valor, mas as condições e a dispersão que o produzi
 
 ## 7. Validação da implementação
 
-`testes.py` contém 48 casos, cada um reproduzindo uma fórmula da §3.5 da
+`testes.py` contém 50 casos. A maioria reproduz uma fórmula da §3.5 da
 especificação, incluindo os casos-limite: `SameTime` com durações diferentes,
 `SameDays` por inclusão de subconjunto, `Precedence` comparando semana antes de
 dia, `MergeBlocks` no limiar S, e `SameAttendees` com tempo de deslocamento
-exatamente igual à lacuna. A suíte cobre ainda a leitura da instância, a poda de
-domínio e o cálculo da ociosidade, e verifica o fator de dominância M estimado.
+exatamente igual à lacuna. A suíte cobre ainda a leitura da instância e a poda
+de domínio, e verifica o fator de dominância M estimado.
+Os casos acrescentados depois cobrem a única opção fora da especificação, as
+regras de Deb (§5.2), inclusive a reprodutibilidade de uma execução do AG nesse
+modo.
+
+## 8. Mudança de metodologia em relação ao TCC I
+
+A metodologia da proposta do TCC I (`monografia/monografia-template1/metodologia.tex`)
+foi abandonada. O TCC II usa a implementação descrita neste documento. As
+principais mudanças, que o texto da monografia precisa refletir:
+
+| Proposta do TCC I | TCC II |
+|---|---|
+| Modelo de Programação Linear Inteira Mista como referência de modelagem (Arias-Osorio e Mora-Esquivel, 2020) | Modelo declarativo no formato da ITC 2019, com validador oficial (§2) |
+| Dois híbridos, AG+TS e SA+TS, com AG e SA puros como linha de base | AG puro, com duas formas de comparar indivíduos: escalar F e regras de Deb (§5.2) |
+| Construção de soluções factíveis seguida de reparo (dois estágios, Almeida et al., 2023; Steiner, Pferschy e Schaerf, 2025) | *One-stage*: restrição de domínio para as unárias e M ou Deb para as demais (§1, §3.2) |
+| Pesos definidos com a coordenação do curso | Pesos do padrão das instituições da ITC 2019 (§5.5) |
+| Comparação entre os híbridos pelo teste de Wilcoxon | Comparações do AG consigo mesmo (escalar e Deb, configurações de parâmetros) e com a linha de base aleatória (§6) |
 
 ---
 
 ## Referências
 
-ABRAMSON, D.; ABELA, J. A parallel genetic algorithm for solving the school
-timetabling problem. In: *15th Australian Computer Science Conference*, 1991.
+ABDIPOOR, S.; YAAKOB, R.; GOH, S. L.; ABDULLAH, S. Meta-heuristic approaches
+for the University Course Timetabling Problem. *Intelligent Systems with
+Applications*, v. 19, 200253, 2023.
 
-BÄCK, T. Optimal mutation rates in genetic search. In: *Proceedings of the 5th
-International Conference on Genetic Algorithms*, 1993, p. 2–8.
+ALMEIDA, J.; FIGUEIRA, J. R.; FRANCISCO, A. P.; SANTOS, D. A hybrid
+meta-heuristic for the generation of feasible large-scale course timetables
+using instance decomposition. arXiv:2310.20334, 2023.
+
+ARIAS-OSORIO, J.; MORA-ESQUIVEL, A. A solution to the university course
+timetabling problem using a hybrid method based on genetic algorithms. *DYNA*,
+v. 87, n. 215, p. 47–56, 2020.
 
 BARR, R. S. et al. Designing and reporting on computational experiments with
 heuristic methods. *Journal of Heuristics*, v. 1, n. 1, p. 9–32, 1995.
 
-BELIGIANNIS, G. N. et al. Applying evolutionary computation to the school
-timetabling problem: the Greek case. *Computers & Operations Research*, v. 35,
-n. 4, p. 1265–1280, 2008.
-
 BURKE, E. K.; ELLIMAN, D. G.; WEARE, R. F. A genetic algorithm for university
 timetabling. In: *AISB Workshop on Evolutionary Computing*, 1994.
 
-BURKE, E. K.; ELLIMAN, D. G.; WEARE, R. F. A hybrid genetic algorithm for highly
-constrained timetabling problems. In: *Proceedings of the 6th International
-Conference on Genetic Algorithms*, 1995, p. 605–610.
-
-BURKE, E. K.; PETROVIC, S. Recent research directions in automated timetabling.
-*European Journal of Operational Research*, v. 140, n. 2, p. 266–280, 2002.
+CHEN, M. C.; SZE, S. N.; GOH, S. L.; SABAR, N. R.; KENDALL, G. A survey of
+university course timetabling problem: perspectives, trends and opportunities.
+*IEEE Access*, v. 9, p. 106515–106529, 2021.
 
 COELLO COELLO, C. A. Theoretical and numerical constraint-handling techniques
 used with evolutionary algorithms: a survey of the state of the art. *Computer
 Methods in Applied Mechanics and Engineering*, v. 191, n. 11–12, p. 1245–1287,
 2002.
 
-COLORNI, A.; DORIGO, M.; MANIEZZO, V. Metaheuristics for high school
-timetabling. *Computational Optimization and Applications*, v. 9, n. 3,
-p. 275–298, 1998.
-
-COOPER, T. B.; KINGSTON, J. H. The complexity of timetable construction
-problems. In: BURKE, E.; ROSS, P. (Ed.). *Practice and Theory of Automated
-Timetabling*. Springer, 1996. (LNCS 1153), p. 281–295.
-
-DE JONG, K. A. *An analysis of the behavior of a class of genetic adaptive
-systems*. Tese (PhD) — University of Michigan, 1975.
-
 DEB, K. An efficient constraint handling method for genetic algorithms.
 *Computer Methods in Applied Mechanics and Engineering*, v. 186, n. 2–4,
 p. 311–338, 2000.
+
+DUNKE, F.; NICKEL, S. A matheuristic for customized multi-level multi-criteria
+university timetabling. *Annals of Operations Research*, v. 328, n. 2,
+p. 1313–1348, 2023.
 
 EVEN, S.; ITAI, A.; SHAMIR, A. On the complexity of timetable and
 multicommodity flow problems. *SIAM Journal on Computing*, v. 5, n. 4,
@@ -322,25 +507,11 @@ GOLDBERG, D. E.; DEB, K. A comparative analysis of selection schemes used in
 genetic algorithms. In: *Foundations of Genetic Algorithms 1*. Morgan Kaufmann,
 1991, p. 69–93.
 
-HOLLAND, J. H. *Adaptation in natural and artificial systems*. University of
-Michigan Press, 1975.
-
 LEWIS, R. A survey of metaheuristic-based techniques for university timetabling
 problems. *OR Spectrum*, v. 30, n. 1, p. 167–190, 2008.
 
-MICHALEWICZ, Z. *Genetic algorithms + data structures = evolution programs*.
-3. ed. Springer, 1996.
-
-MIRHASSANI, S. A. A computational approach to enhancing course timetabling with
-integer programming. *Applied Mathematics and Computation*, v. 175, n. 1,
-p. 814–822, 2006.
-
 MÜHLENBEIN, H. How genetic algorithms really work: mutation and hillclimbing.
 In: *Parallel Problem Solving from Nature 2*. Elsevier, 1992, p. 15–25.
-
-MÜLLER, T.; RUDOVÁ, H. Real-life curriculum-based timetabling with elective
-courses and course sections. *Annals of Operations Research*, v. 239, n. 1,
-p. 153–170, 2016.
 
 MÜLLER, T.; RUDOVÁ, H.; MÜLLEROVÁ, Z. University course timetabling and
 International Timetabling Competition 2019. In: *Proceedings of PATAT 2018*,
@@ -350,19 +521,12 @@ MÜLLER, T.; RUDOVÁ, H.; MÜLLEROVÁ, Z. Real-world university course timetabli
 at the International Timetabling Competition 2019. *Journal of Scheduling*,
 2024. DOI 10.1007/s10951-023-00801-w.
 
-RICHARDSON, J. T. et al. Some guidelines for genetic algorithms with penalty
-functions. In: *Proceedings of the 3rd International Conference on Genetic
-Algorithms*, 1989, p. 191–197.
-
-ROSSI-DORIA, O. et al. A comparison of the performance of different
-metaheuristics on the timetabling problem. In: *Practice and Theory of Automated
-Timetabling IV*. Springer, 2003. (LNCS 2740), p. 329–351.
-
 RUDOLPH, G. Convergence analysis of canonical genetic algorithms. *IEEE
 Transactions on Neural Networks*, v. 5, n. 1, p. 96–101, 1994.
 
-SCHAERF, A. A survey of automated timetabling. *Artificial Intelligence Review*,
-v. 13, n. 2, p. 87–127, 1999.
+STEINER, E.; PFERSCHY, U.; SCHAERF, A. Curriculum-based university course
+timetabling considering individual course of studies. *Central European Journal
+of Operations Research*, v. 33, n. 1, p. 277–314, 2025.
 
 SYSWERDA, G. Uniform crossover in genetic algorithms. In: *Proceedings of the
 3rd International Conference on Genetic Algorithms*, 1989, p. 2–9.

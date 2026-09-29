@@ -105,7 +105,7 @@ def main():
             w(f'          <class id="{aid}" limit="30">')
             for s in salas:
                 w(f'            <room id="{s}" penalty="{rng.choice([0, 0, 1])}"/>')
-            for d in range(3):  # segunda a quarta: domínio apertado, ociosidade inevitável
+            for d in range(3):  # segunda a quarta: domínio apertado, lacunas inevitáveis
                 for b in blocos:
                     _, ini, dur = BLOCOS[b]
                     w(f'            <time days="{dias_bits(d)}" start="{ini}" '

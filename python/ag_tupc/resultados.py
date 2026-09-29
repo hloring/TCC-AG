@@ -13,7 +13,7 @@ Por isso cada execução recebe um diretório versionado e autocontido:
     resultados/
       instancia_2026_1_versao_1/
         solucao.xml         solução no formato <solution> da ITC 2019
-        convergencia.csv    melhor/média/pior por geração
+        convergencia.csv    melhor/média/pior por geração, rígidas do melhor
         grade_coortes.html  grade horária, uma tabela por coorte
         grade_salas.html    a mesma grade, uma tabela por sala
         resumo.md           parâmetros, custo decomposto e ambiente
@@ -184,8 +184,6 @@ def _markdown(d: dict) -> str:
         "",
         "| Termo | Valor | Significado |",
         "|---|---|---|",
-        f"| ociosidade | {c['ociosidade']} | soma das lacunas de relógio por coorte "
-        "(critério minimizado) |",
         f"| violações rígidas de distribuição | {c['violacoes_rigidas']} | "
         "restrições `required=\"true\"` violadas |",
         f"| conflitos de sala | {c['conflitos_sala']} | pares de aulas na mesma sala "
@@ -200,7 +198,7 @@ def _markdown(d: dict) -> str:
         "violadas × `penalty` |",
         f"| **total suave** | **{c['suave']}** | soma das três penalidades acima |",
         "",
-        f"Fator de dominância estimado: **M = {d['fator_dominancia']:.0f}**  ",
+        f"Fator de dominância: **M = {d['fator_dominancia']:.0f}**  ",
         f"Valor da função objetivo: **F = {d['objetivo']:.1f}**",
         "",
         "### Arquivos desta pasta",
@@ -208,7 +206,8 @@ def _markdown(d: dict) -> str:
         "| Arquivo | Conteúdo |",
         "|---|---|",
         f"| `{NOME_SOLUCAO}` | solução no formato `<solution>` da ITC 2019 |",
-        f"| `{NOME_CONVERGENCIA}` | melhor, média e pior aptidão por geração |",
+        f"| `{NOME_CONVERGENCIA}` | melhor, média e pior aptidão por geração, e "
+        "violações rígidas do melhor indivíduo |",
         f"| `{NOME_GRADE_COORTES}` | grade horária, uma tabela por coorte |",
         f"| `{NOME_GRADE_SALAS}` | grade horária, uma tabela por sala |",
         f"| `{NOME_RESUMO}` | este arquivo |",
