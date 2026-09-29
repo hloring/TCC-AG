@@ -4,10 +4,9 @@
 Metaheurísticas são estocásticas, logo uma execução isolada não é evidência.
 O protocolo padrão na literatura de timetabling é repetir R execuções com
 sementes distintas e reportar média, desvio-padrão e melhor valor, comparando
-contra uma referência de mesmo orçamento de avaliações (Rossi-Doria et al.,
-2003, "A comparison of the performance of different metaheuristics on the
-timetabling problem", PATAT; Barr et al., 1995, "Designing and reporting on
-computational experiments with heuristic methods", Journal of Heuristics 1:9–32).
+contra uma referência de mesmo orçamento de avaliações (Barr et al., 1995,
+"Designing and reporting on computational experiments with heuristic methods",
+Journal of Heuristics 1:9–32).
 
 Como em `ag_tupc.main`, o experimento inteiro é gravado em pasta própria:
 

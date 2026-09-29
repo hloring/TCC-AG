@@ -8,7 +8,7 @@ O leitor também executa a **poda de domínio**: opções de sala cujo tempo col
 com uma indisponibilidade declarada da sala são removidas do domínio da aula.
 Esse é um caso de *domain restriction* — a estratégia de tratamento de restrições
 em que o operador genético nunca gera indivíduos inviáveis, em oposição à
-penalização a posteriori (Michalewicz, 1996, cap. 15; Coello Coello, 2002, §3.2).
+penalização a posteriori (Coello Coello, 2002, §3.2).
 """
 
 from __future__ import annotations
@@ -154,7 +154,7 @@ def podar_dominios(inst: Instancia) -> dict[str, int]:
     indisponibilidade da sala. Como o cromossomo indexa apenas opções que
     sobreviveram, indivíduos que violem essa restrição unária jamais entram no
     espaço de busca — o que é preferível à penalização quando a restrição é
-    local a um único gene (Michalewicz, 1996; Coello Coello, 2002).
+    local a um único gene (Coello Coello, 2002).
 
     Retorna estatísticas de poda.
     """

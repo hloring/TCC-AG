@@ -2,9 +2,9 @@
 
 Escolhas de projeto e sua fundamentação
 --------------------------------------
-* **Modelo geracional com elitismo.** O esquema geracional é o AG canônico de
-  Holland (1975)/Goldberg (1989); a retenção dos `n_elite` melhores indivíduos
-  é o elitismo de De Jong (1975), que torna a sequência do melhor indivíduo
+* **Modelo geracional com elitismo.** O esquema geracional é o AG canônico
+  (Goldberg, 1989); a retenção dos `n_elite` melhores indivíduos (elitismo)
+  torna a sequência do melhor indivíduo
   monotônica e é condição suficiente usual para convergência ao ótimo global em
   tempo infinito (Rudolph, 1994).
 * **Seleção por torneio (k = 3).** Independe da escala do valor de aptidão —
@@ -20,7 +20,7 @@ Escolhas de projeto e sua fundamentação
 * **Mutação por reamostragem no domínio.** O alelo é sorteado uniformemente em
   D_i, preservando por construção a viabilidade unária. Taxa por gene de 1/n,
   o valor padrão recomendado para codificações de comprimento n
-  (Mühlenbein, 1992; Bäck, 1993).
+  (Mühlenbein, 1992).
 * **Framework.** DEAP (Fortin et al., 2012, JMLR 13:2171–2175).
 
 Comparação entre indivíduos

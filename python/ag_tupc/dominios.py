@@ -13,8 +13,8 @@ Consequências:
 1. Toda restrição **unária** (tempo permitido, sala permitida, sala disponível
    naquele horário) é satisfeita por construção. É a técnica de *restrição de
    domínio* / preservação de viabilidade, indicada quando a restrição é local a
-   um gene, em vez de penalização na aptidão (Michalewicz, 1996, cap. 15;
-   Coello Coello, 2002, §3.2). O operador de mutação sorteia dentro de D_i, de
+   um gene, em vez de penalização na aptidão (Coello Coello,
+   2002, §3.2). O operador de mutação sorteia dentro de D_i, de
    modo que a viabilidade unária é invariante da busca.
 2. Restam para a função de aptidão apenas as restrições **n-árias**
    (distribuição, ocupação de sala), que dependem de mais de um gene.

@@ -18,7 +18,7 @@ onde:
   * `M` é o **fator de dominância**: escolhido de modo que M > sup(S), ele
     induz a ordem lexicográfica "viabilidade antes de qualidade" sobre um
     escalar único. É a penalização estática de alta magnitude discutida por
-    Richardson et al. (1989) e Coello Coello (2002, §3.1); a alternativa sem
+    Coello Coello (2002, §3.1); a alternativa sem
     parâmetro são as regras de viabilidade de Deb (2000), implementadas aqui
     como modo opcional de comparação.
 
