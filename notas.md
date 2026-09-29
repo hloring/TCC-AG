@@ -12,7 +12,7 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
 | 4 | Preferências de horário | implementado na v2 (turno de origem da coorte) |
 | 5 | Penalidade por tipo | decidido manter a contagem da ITC 2019 |
 | 6 | Evitar ajustes manuais | Deb ligado ao AG (`--deb`); falta a comparação empírica |
-| 7 | Justificar tudo que foi usado | quadro em `FUNDAMENTACAO.md` §0; faltam os itens pendentes e o §8 |
+| 7 | Justificar tudo que foi usado | quadro em `FUNDAMENTACAO.md` §0; faltam os itens pendentes |
 
 ## 1. Peso utilizado
 
@@ -127,8 +127,7 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
   mutação efetiva, que é 0,2/n por gene e não o 1/n citado (§4); os parâmetros
   e as penalidades das restrições suaves (§5.4); o valor `penalty="6"` da
   preferência de turno.
-* **Falta (proposta do TCC I, §8):** a implementação difere da metodologia da
-  monografia em nove pontos: modelo PLIM, híbridos AG+TS e SA+TS, construção e
-  reparo, pesos com a coordenação, calibração fatorial, 30 execuções, taxa de
-  violação das fracas, teste de Wilcoxon e comparação com a grade da
-  instituição. Cada um precisa ser justificado no TCC II ou implementado.
+* **Decidido:** a metodologia da proposta do TCC I (híbridos AG+TS e SA+TS,
+  modelo PLIM) foi abandonada; o TCC II usa a implementação atual. As mudanças
+  estão registradas em [`FUNDAMENTACAO.md`](FUNDAMENTACAO.md) §8, e o
+  `metodologia.tex` da monografia precisa ser reescrito de acordo.
