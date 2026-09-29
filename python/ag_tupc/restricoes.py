@@ -226,25 +226,6 @@ def violacoes(r: Restricao, atribs: list[Alelo], inst: Instancia) -> int:
     raise ValueError(f"tipo de restrição não suportado: {r.tipo}")
 
 
-def violacoes_workday_por_dia(r: Restricao, atribs: list[Alelo], inst: Instancia) -> int:
-    """WorkDay contado por (dia, semana), e não por par de aulas.
-
-    **Desvio deliberado da ITC 2019**, que trata WorkDay como binarizável (uma
-    violação por par). Aqui cada (dia, semana) conta no máximo uma violação: a
-    do dia cuja jornada — da primeira à última aula — excede S. Como a jornada
-    do dia é o maior intervalo entre pares, o dia é violado exatamente quando
-    tem pelo menos um par violado (salvo o caso degenerado de uma aula sozinha
-    mais longa que S); o que muda é só que vários pares do mesmo dia deixam de
-    somar várias violações.
-    """
-    S = r.parametros[0]
-    total = 0
-    for _d, _w, ivs in _por_dia_semana(atribs, inst.nr_dias, inst.nr_semanas):
-        if max(f for _, f in ivs) - min(i for i, _ in ivs) > S:
-            total += 1
-    return total
-
-
 def divide_por_semanas(tipo: str) -> bool:
     """Tipos cuja penalidade suave é dividida (divisão inteira) por nrWeeks."""
     return tipo in ("MaxDayLoad", "MaxBreaks", "MaxBlock")

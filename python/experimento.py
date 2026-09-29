@@ -81,11 +81,6 @@ def main(argv=None) -> int:
         help="fixa M em vez de estimá-lo a partir da instância",
     )
     p.add_argument(
-        "--workday-por-dia",
-        action="store_true",
-        help="WorkDay suave conta uma violação por dia, e não por par (desvio da ITC 2019)",
-    )
-    p.add_argument(
         "--resultados",
         default="resultados",
         help="pasta base onde o experimento ganha um subdiretório (padrão: resultados)",
@@ -118,7 +113,6 @@ def _executar(a, pasta) -> int:
             teto_lacuna=a.teto_lacuna,
             fator_dominancia=a.fator_dominancia,
             regras_viabilidade=a.deb,
-            workday_por_dia=a.workday_por_dia,
         ),
     )
 
@@ -228,7 +222,6 @@ def _executar(a, pasta) -> int:
             "teto_lacuna": a.teto_lacuna,
             "regras_viabilidade": a.deb,
             "fator_dominancia_fixo": a.fator_dominancia,
-            "workday_por_dia": a.workday_por_dia,
             "sementes": [a.semente_inicial + r for r in range(a.repeticoes)],
             "orcamento_de_avaliacoes": orcamento,
         },
@@ -304,8 +297,6 @@ def _markdown(d: dict, fs: list[float], ocios: list[int]) -> str:
         f" ({'fixado' if par['fator_dominancia_fixo'] is not None else 'estimado'})",
         f"* **Comparação entre indivíduos:** "
         f"{'regras de Deb (2000)' if par['regras_viabilidade'] else 'escalar F'}",
-        f"* **Contagem do WorkDay suave:** "
-        f"{'por dia' if par['workday_por_dia'] else 'por par (ITC 2019)'}",
         "",
         "## Resultado agregado",
         "",

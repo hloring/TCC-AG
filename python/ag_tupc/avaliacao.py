@@ -31,11 +31,6 @@ Nota sobre o critério de alunos da ITC 2019: ele pressupõe *student sectioning
 individual. No modelo de coortes (turma fechada) adotado aqui, o agrupamento é
 dado e o conflito de alunos colapsa em `NotOverlap` sobre a coorte — por isso o
 termo `student` não é somado separadamente.
-
-Nota sobre o WorkDay suave: com `Parametros.workday_por_dia`, `v_c` deixa de ser
-a contagem por pares da ITC 2019 e passa a ser o número de dias violados. É um
-desvio deliberado da especificação — o F interno deixa de coincidir com a nota
-do validador oficial —, desligado por padrão.
 """
 
 from __future__ import annotations
@@ -44,7 +39,7 @@ from dataclasses import dataclass, field
 
 from .dominios import Alelo
 from .modelo import Instancia
-from .restricoes import divide_por_semanas, violacoes, violacoes_workday_por_dia
+from .restricoes import divide_por_semanas, violacoes
 
 
 @dataclass
@@ -63,9 +58,6 @@ class Parametros:
     teto_lacuna: int = 288
     fator_dominancia: float | None = None  # None => estimado automaticamente
     regras_viabilidade: bool = False  # Deb (2000) em vez de penalização escalar
-    # WorkDay suave contado por dia, e não por par (desvio da ITC 2019; ver
-    # `restricoes.violacoes_workday_por_dia`). As rígidas continuam por par.
-    workday_por_dia: bool = False
 
 
 @dataclass
@@ -142,8 +134,6 @@ class Avaliador:
         max_s = sum(max((a.penal_sala for a in d), default=0) for d in self.dominios)
         max_d = 0
         for r, ids in self.suaves:
-            # n(n-1)/2 pares também limita a contagem por dia do WorkDay, que
-            # nunca passa da contagem por pares
             n = len(ids)
             max_d += r.penalidade * max(1, n * (n - 1) // 2)
         # ociosidade máxima: todo o dia vago, para toda coorte, dia e semana
@@ -208,15 +198,10 @@ class Avaliador:
         for r, ids in self.rigidas:
             c.violacoes_rigidas += violacoes(r, [at[i] for i in ids], self.inst)
         for r, ids in self.suaves:
-            por_dia = self.params.workday_por_dia and r.tipo == "WorkDay"
-            if por_dia:
-                v = violacoes_workday_por_dia(r, [at[i] for i in ids], self.inst)
-            else:
-                v = violacoes(r, [at[i] for i in ids], self.inst)
+            v = violacoes(r, [at[i] for i in ids], self.inst)
             if v:
                 p = r.penalidade * v
-                # a contagem por dia soma sobre (dia, semana), como as agregadas
-                if por_dia or divide_por_semanas(r.tipo):
+                if divide_por_semanas(r.tipo):
                     p //= max(1, self.inst.nr_semanas)
                 c.penal_distribuicao += p
         c.penal_tempo = sum(a.penal_tempo for a in at)

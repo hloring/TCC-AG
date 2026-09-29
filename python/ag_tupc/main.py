@@ -67,11 +67,6 @@ def main(argv=None) -> int:
         help="fixa M em vez de estimá-lo a partir da instância",
     )
     p.add_argument(
-        "--workday-por-dia",
-        action="store_true",
-        help="WorkDay suave conta uma violação por dia, e não por par (desvio da ITC 2019)",
-    )
-    p.add_argument(
         "--sem-grades",
         action="store_true",
         help="não gerar as grades horárias em HTML",
@@ -110,7 +105,6 @@ def _executar(a, pasta) -> int:
             teto_lacuna=a.teto_lacuna,
             fator_dominancia=a.fator_dominancia,
             regras_viabilidade=a.deb,
-            workday_por_dia=a.workday_por_dia,
         ),
     )
     print(
@@ -181,7 +175,6 @@ def _executar(a, pasta) -> int:
             "teto_lacuna": a.teto_lacuna,
             "regras_viabilidade": a.deb,
             "fator_dominancia_fixo": a.fator_dominancia,
-            "workday_por_dia": a.workday_por_dia,
             "avaliacoes": a.populacao * a.geracoes,
         },
         instancia_info={
