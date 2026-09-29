@@ -57,6 +57,21 @@ def main(argv=None) -> int:
     p.add_argument("--folga-tolerada", type=int, default=3)
     p.add_argument("--teto-lacuna", type=int, default=288)
     p.add_argument(
+        "--deb",
+        action="store_true",
+        help="comparar indivíduos pelas regras de viabilidade de Deb (2000), sem M",
+    )
+    p.add_argument(
+        "--fator-dominancia",
+        type=float,
+        help="fixa M em vez de estimá-lo a partir da instância",
+    )
+    p.add_argument(
+        "--workday-por-dia",
+        action="store_true",
+        help="WorkDay suave conta uma violação por dia, e não por par (desvio da ITC 2019)",
+    )
+    p.add_argument(
         "--sem-grades",
         action="store_true",
         help="não gerar as grades horárias em HTML",
@@ -93,9 +108,16 @@ def _executar(a, pasta) -> int:
             peso_ociosidade=a.peso_ociosidade,
             folga_tolerada=a.folga_tolerada,
             teto_lacuna=a.teto_lacuna,
+            fator_dominancia=a.fator_dominancia,
+            regras_viabilidade=a.deb,
+            workday_por_dia=a.workday_por_dia,
         ),
     )
-    print(f"fator de dominância M = {av.M:.0f}")
+    print(
+        f"fator de dominância M = {av.M:.0f}"
+        f" ({'fixado' if a.fator_dominancia is not None else 'estimado'})"
+    )
+    print(f"comparação: {'regras de Deb (2000)' if a.deb else 'escalar F'}")
 
     ag = AGTimetabling(
         av,
@@ -122,9 +144,12 @@ def _executar(a, pasta) -> int:
     print(f"solução gravada em {caminho_solucao}")
 
     with open(pasta / NOME_CONVERGENCIA, "w", encoding="utf-8", newline="") as f:
-        f.write("geracao,melhor,media,pior\n")
+        f.write("geracao,melhor,media,pior,rigidas_melhor\n")
         for r in ag.historico:
-            f.write(f"{r['geracao']},{r['melhor']},{r['media']},{r['pior']}\n")
+            f.write(
+                f"{r['geracao']},{r['melhor']},{r['media']},{r['pior']},"
+                f"{r['rigidas_melhor']}\n"
+            )
     print(f"convergência gravada em {pasta / NOME_CONVERGENCIA}")
 
     if not a.sem_grades:
@@ -154,6 +179,9 @@ def _executar(a, pasta) -> int:
             "peso_ociosidade": a.peso_ociosidade,
             "folga_tolerada": a.folga_tolerada,
             "teto_lacuna": a.teto_lacuna,
+            "regras_viabilidade": a.deb,
+            "fator_dominancia_fixo": a.fator_dominancia,
+            "workday_por_dia": a.workday_por_dia,
             "avaliacoes": a.populacao * a.geracoes,
         },
         instancia_info={
