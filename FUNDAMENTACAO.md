@@ -12,11 +12,8 @@ experimental.
 O *University Course Timetabling Problem* (UCTP) consiste em atribuir a cada
 evento acadêmico um horário e uma sala, respeitando restrições rígidas de
 recurso e otimizando critérios de qualidade. A versão de decisão do problema de
-timetabling é NP-completa já em formulações bastante simplificadas: Even, Itai e
-Shamir (1976) provaram a NP-completude do *class-teacher timetabling* com
-disponibilidades pré-atribuídas, e Cooper e Kingston (1996) estenderam o
-resultado a variantes que cobrem essencialmente todas as formulações
-universitárias práticas. Isso justifica o recurso a metaheurísticas em vez de
+timetabling é NP-completa já em formulações bastante simplificadas (Even, Itai e
+Shamir, 1976). Isso justifica o recurso a metaheurísticas em vez de
 métodos exatos: para instâncias reais o espaço de busca é intratável
 (na instância de exemplo deste repositório, ≈10⁴⁴ combinações com apenas 29
 aulas).
@@ -25,13 +22,8 @@ O levantamento de Lewis (2008) classifica as metaheurísticas para timetabling e
 três famílias (*one-stage*, *two-stage* e *relaxation*). A abordagem adotada
 aqui é *one-stage*: viabilidade e qualidade são otimizadas simultaneamente, com
 as restrições rígidas dominando a função de aptidão via fator de escala (§5.2).
-Schaerf (1999) e Burke e Petrovic (2002) fornecem o panorama geral do campo.
-
-O uso específico de algoritmos genéticos em timetabling educacional tem
-precedentes diretos: Abramson e Abela (1991) para escolas, Colorni, Dorigo e
-Maniezzo (1998) em comparação com *simulated annealing* e busca tabu, Burke,
-Elliman e Weare (1994, 1995) para timetabling universitário com representação
-direta, e Beligiannis et al. (2008) para o caso grego com objetivo multicritério.
+O precedente direto de AG para timetabling universitário é Burke, Elliman e
+Weare (1994), cuja representação é a adotada aqui (§3.1).
 
 ## 2. Formato de dados: ITC 2019
 
@@ -46,11 +38,6 @@ metodológicos:
    *ad hoc*, todo o vocabulário de restrições coletado dos coordenadores.
 3. **Separação entre dados e código.** Restrições são declaradas em XML, não
    codificadas no algoritmo — o coordenador altera a grade sem tocar no AG.
-
-O relatório pós-competição de Müller, Rudová e Müllerová (2024, *Journal of
-Scheduling*) descreve as instâncias reais e os resultados dos finalistas, e serve
-de referência para a ordem de grandeza esperada. O sistema de referência
-(UniTime), do qual a competição deriva, é descrito em Müller e Rudová (2016).
 
 Detalhes de implementação decorrentes da especificação, todos verificados na
 suíte de testes:
@@ -89,8 +76,7 @@ torna a decodificação O(1) por gene e dispensa heurística de construção.
 
 Restrições **unárias** — tempo permitido, sala permitida, sala disponível
 naquele horário — são eliminadas na construção de D_i (`construir_dominios`),
-não penalizadas na aptidão. Michalewicz (1996,
-cap. 15) e Coello Coello (2002, §3.2) classificam essa estratégia como
+não penalizadas na aptidão. Coello Coello (2002, §3.2) classifica essa estratégia como
 *preserving feasibility of solutions*: quando a restrição é local a um único
 gene e o conjunto viável desse gene é enumerável, restringir o domínio é
 estritamente melhor que penalizar, porque (i) reduz o espaço de busca, (ii)
@@ -115,10 +101,10 @@ portanto não podem ser eliminadas por domínio:
 
 | Operador | Escolha | Justificativa |
 |---|---|---|
-| Modelo | Geracional com elitismo | AG canônico (Holland, 1975; Goldberg, 1989). Elitismo de De Jong (1975) torna monotônica a série do melhor indivíduo; Rudolph (1994) mostra que o AG canônico *sem* elitismo não converge ao ótimo global, e que a retenção do melhor é suficiente para a convergência. |
+| Modelo | Geracional com elitismo | AG canônico (Goldberg, 1989). O elitismo torna monotônica a série do melhor indivíduo; Rudolph (1994) mostra que o AG canônico *sem* elitismo não converge ao ótimo global, e que a retenção do melhor é suficiente para a convergência. |
 | Seleção | Torneio, k = 3 | Independe da escala da aptidão. Isso é essencial aqui: o termo `M·H(x)` gera valores de magnitudes muito diferentes entre indivíduos viáveis e inviáveis, o que colapsaria a pressão seletiva sob roleta. Análise comparativa dos esquemas em Goldberg e Deb (1991). |
 | Cruzamento | Uniforme, p = 0,5 por gene | Syswerda (1989). A codificação não tem estrutura posicional: genes adjacentes no vetor não são aulas relacionadas, logo blocos contíguos não são *building blocks* e o cruzamento de 1 ou 2 pontos não tem vantagem teórica. O cruzamento uniforme maximiza a mistura. |
-| Mutação | Reamostragem uniforme em D_i, taxa 1/n por gene | Preserva a viabilidade unária por construção (§3.2). A taxa 1/n é o padrão recomendado para codificações de comprimento n (Mühlenbein, 1992; Bäck, 1993). A implementação sorteia em `{0,…,|D_i|−2}` e desloca, garantindo mudança efetiva do alelo. |
+| Mutação | Reamostragem uniforme em D_i, taxa 1/n por gene | Preserva a viabilidade unária por construção (§3.2). A taxa 1/n é o padrão recomendado para codificações de comprimento n (Mühlenbein, 1992). A implementação sorteia em `{0,…,|D_i|−2}` e desloca, garantindo mudança efetiva do alelo. |
 | Framework | DEAP | Fortin et al. (2012), *JMLR* 13:2171–2175. A seleção por torneio é implementada no próprio módulo, e não pelo `selTournament` do DEAP, por uma razão de reprodutibilidade explicada em `HISTORICO.md` §4.1. |
 
 ## 5. Função objetivo
@@ -160,13 +146,11 @@ automaticamente em `_estimar_dominancia`. Com isso, qualquer solução viável
 domina qualquer solução inviável, e a ordem lexicográfica
 "viabilidade antes de qualidade" fica induzida por um escalar único.
 
-É a **penalidade estática de alta magnitude**, discutida por Richardson et al.
-(1989) — que alertam justamente para o risco de M mal dimensionado: pequeno
-demais e a busca converge para inviáveis; grande demais e a superfície de
-aptidão vira um platô que não distingue graus de inviabilidade. Estimar M a
-partir das cotas da própria instância, em vez de fixá-lo por tentativa, é a
-resposta direta a esse alerta. Coello Coello (2002) sistematiza a família de
-técnicas.
+É a **penalidade estática de alta magnitude** (Coello Coello, 2002, §3.1), cujo
+risco conhecido é M mal dimensionado: pequeno demais e a busca converge para
+inviáveis; grande demais e a superfície de aptidão vira um platô que não
+distingue graus de inviabilidade. Estimar M a partir das cotas da própria
+instância, em vez de fixá-lo por tentativa, responde a esse risco.
 
 A alternativa **sem parâmetro** são as regras de viabilidade de Deb (2000):
 comparar dois indivíduos por (i) viável antes de inviável, (ii) entre inviáveis,
@@ -227,10 +211,7 @@ Metaheurísticas são estocásticas: uma execução isolada não é evidência. 
 `experimento.py` implementa o protocolo padrão — R execuções independentes com
 sementes distintas, reportando média, desvio-padrão, mínimo e máximo, e
 comparando contra uma linha de base aleatória com o **mesmo orçamento de
-avaliações** (população × gerações). Referências de método: Barr et al. (1995),
-*Designing and reporting on computational experiments with heuristic methods*,
-*Journal of Heuristics* 1:9–32; e Rossi-Doria et al. (2003), que comparam
-metaheurísticas sobre timetabling sob orçamento controlado.
+avaliações** (população × gerações), conforme Barr et al. (1995).
 
 A semente é parâmetro explícito (`ConfigAG.semente`), garantindo
 reprodutibilidade: duas
@@ -269,44 +250,16 @@ modo.
 
 ## Referências
 
-ABRAMSON, D.; ABELA, J. A parallel genetic algorithm for solving the school
-timetabling problem. In: *15th Australian Computer Science Conference*, 1991.
-
-BÄCK, T. Optimal mutation rates in genetic search. In: *Proceedings of the 5th
-International Conference on Genetic Algorithms*, 1993, p. 2–8.
-
 BARR, R. S. et al. Designing and reporting on computational experiments with
 heuristic methods. *Journal of Heuristics*, v. 1, n. 1, p. 9–32, 1995.
 
-BELIGIANNIS, G. N. et al. Applying evolutionary computation to the school
-timetabling problem: the Greek case. *Computers & Operations Research*, v. 35,
-n. 4, p. 1265–1280, 2008.
-
 BURKE, E. K.; ELLIMAN, D. G.; WEARE, R. F. A genetic algorithm for university
 timetabling. In: *AISB Workshop on Evolutionary Computing*, 1994.
-
-BURKE, E. K.; ELLIMAN, D. G.; WEARE, R. F. A hybrid genetic algorithm for highly
-constrained timetabling problems. In: *Proceedings of the 6th International
-Conference on Genetic Algorithms*, 1995, p. 605–610.
-
-BURKE, E. K.; PETROVIC, S. Recent research directions in automated timetabling.
-*European Journal of Operational Research*, v. 140, n. 2, p. 266–280, 2002.
 
 COELLO COELLO, C. A. Theoretical and numerical constraint-handling techniques
 used with evolutionary algorithms: a survey of the state of the art. *Computer
 Methods in Applied Mechanics and Engineering*, v. 191, n. 11–12, p. 1245–1287,
 2002.
-
-COLORNI, A.; DORIGO, M.; MANIEZZO, V. Metaheuristics for high school
-timetabling. *Computational Optimization and Applications*, v. 9, n. 3,
-p. 275–298, 1998.
-
-COOPER, T. B.; KINGSTON, J. H. The complexity of timetable construction
-problems. In: BURKE, E.; ROSS, P. (Ed.). *Practice and Theory of Automated
-Timetabling*. Springer, 1996. (LNCS 1153), p. 281–295.
-
-DE JONG, K. A. *An analysis of the behavior of a class of genetic adaptive
-systems*. Tese (PhD) — University of Michigan, 1975.
 
 DEB, K. An efficient constraint handling method for genetic algorithms.
 *Computer Methods in Applied Mechanics and Engineering*, v. 186, n. 2–4,
@@ -326,25 +279,11 @@ GOLDBERG, D. E.; DEB, K. A comparative analysis of selection schemes used in
 genetic algorithms. In: *Foundations of Genetic Algorithms 1*. Morgan Kaufmann,
 1991, p. 69–93.
 
-HOLLAND, J. H. *Adaptation in natural and artificial systems*. University of
-Michigan Press, 1975.
-
 LEWIS, R. A survey of metaheuristic-based techniques for university timetabling
 problems. *OR Spectrum*, v. 30, n. 1, p. 167–190, 2008.
 
-MICHALEWICZ, Z. *Genetic algorithms + data structures = evolution programs*.
-3. ed. Springer, 1996.
-
-MIRHASSANI, S. A. A computational approach to enhancing course timetabling with
-integer programming. *Applied Mathematics and Computation*, v. 175, n. 1,
-p. 814–822, 2006.
-
 MÜHLENBEIN, H. How genetic algorithms really work: mutation and hillclimbing.
 In: *Parallel Problem Solving from Nature 2*. Elsevier, 1992, p. 15–25.
-
-MÜLLER, T.; RUDOVÁ, H. Real-life curriculum-based timetabling with elective
-courses and course sections. *Annals of Operations Research*, v. 239, n. 1,
-p. 153–170, 2016.
 
 MÜLLER, T.; RUDOVÁ, H.; MÜLLEROVÁ, Z. University course timetabling and
 International Timetabling Competition 2019. In: *Proceedings of PATAT 2018*,
@@ -354,19 +293,8 @@ MÜLLER, T.; RUDOVÁ, H.; MÜLLEROVÁ, Z. Real-world university course timetabli
 at the International Timetabling Competition 2019. *Journal of Scheduling*,
 2024. DOI 10.1007/s10951-023-00801-w.
 
-RICHARDSON, J. T. et al. Some guidelines for genetic algorithms with penalty
-functions. In: *Proceedings of the 3rd International Conference on Genetic
-Algorithms*, 1989, p. 191–197.
-
-ROSSI-DORIA, O. et al. A comparison of the performance of different
-metaheuristics on the timetabling problem. In: *Practice and Theory of Automated
-Timetabling IV*. Springer, 2003. (LNCS 2740), p. 329–351.
-
 RUDOLPH, G. Convergence analysis of canonical genetic algorithms. *IEEE
 Transactions on Neural Networks*, v. 5, n. 1, p. 96–101, 1994.
-
-SCHAERF, A. A survey of automated timetabling. *Artificial Intelligence Review*,
-v. 13, n. 2, p. 87–127, 1999.
 
 SYSWERDA, G. Uniform crossover in genetic algorithms. In: *Proceedings of the
 3rd International Conference on Genetic Algorithms*, 1989, p. 2–9.
