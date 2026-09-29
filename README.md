@@ -16,13 +16,13 @@ python/
     leitor.py       parser do <problem> (ElementTree)
     dominios.py     construção do domínio D_i de cada aula (poda unária)
     restricoes.py   as 19 restrições de distribuição da §3.5
-    avaliacao.py    função objetivo: ociosidade + M·rígidas + suaves
+    avaliacao.py    função objetivo: M·rígidas + suaves
     ag.py           AG em DEAP (torneio, uniforme, elitismo)
     escritor.py     serialização do <solution>
     grade.py        grade horária em HTML
     resultados.py   pasta versionada, resumo e log de cada execução
     main.py         CLI
-  testes.py         48 casos de conformidade com a especificação
+  testes.py         50 casos de conformidade e das regras de Deb
   experimento.py    R execuções + linha de base aleatória
   visualizar.py     CLI avulsa da grade horária
 
@@ -30,8 +30,8 @@ dados/
   gerar_instancia_exemplo.py   gera uma instância de teste com a malha
                                de períodos do CEFET-MG Timóteo
   instancia_exemplo.xml
-  coortes_exemplo.json / .txt
-  2026_1/instancia_2026_1.xml  instância real do semestre 2026/1
+  2026_1/instancia_2026_1.xml     instância real do semestre 2026/1
+  2026_1/instancia_2026_1_v2.xml  a mesma, com preferência de turno por coorte
 ```
 
 ## Uso
@@ -61,7 +61,7 @@ fique numa única pasta na raiz do repositório:
 resultados/
   instancia_2026_1_versao_1/
     solucao.xml         solução no formato <solution> da ITC 2019
-    convergencia.csv    melhor, média e pior aptidão por geração
+    convergencia.csv    melhor, média e pior aptidão por geração, rígidas do melhor
     grade_coortes.html  grade horária, uma tabela por coorte
     grade_salas.html    a mesma grade, uma tabela por sala
     resumo.md           parâmetros, custo decomposto e ambiente
@@ -99,18 +99,15 @@ python visualizar.py ../dados/2026_1/instancia_2026_1.xml \
 | `--torneio` | 3 | tamanho do torneio |
 | `--elite` | 2 | indivíduos preservados por geração |
 | `--semente` | 42 | semente do gerador (reprodutibilidade) |
-| `--peso-ociosidade` | 1,0 | W_o na função objetivo |
-| `--folga-tolerada` | 3 | lacunas ≤ 3 slots (15 min) não contam como ociosidade |
-| `--teto-lacuna` | 288 | lacunas ≥ esse valor são ignoradas; 288 = contar tudo |
-| `--coortes` | — | agrupamento usado no cálculo da ociosidade |
-| `--sem-grades` | — | não gerar as grades em HTML |
+| `--deb` | desligado | compara indivíduos pelas regras de viabilidade de Deb (2000), sem M |
+| `--fator-dominancia` | estimado | fixa M em vez de estimá-lo a partir da instância |
+| `--sem-grades` | — | não gerar as grades em HTML (só `ag_tupc.main`) |
 
-## Coortes
+`experimento.py` aceita as mesmas flags de função objetivo e de comparação
+(`--deb`, `--fator-dominancia`), além de `--repeticoes` e
+`--semente-inicial`. Sem essas flags, o comportamento é o da ITC 2019 com M
+estimado.
 
-A ociosidade é medida **por coorte** (turma ou grupo). O arquivo de coortes é
-opcional — JSON no formato `{"EC1": ["id_aula_1", ...], ...}`. Sem arquivo, as
-coortes são derivadas dos grupos rígidos de `NotOverlap`/`SameAttendees` da
-própria instância.
 
 ## Estendendo
 
@@ -128,15 +125,12 @@ restrição suave.
 
 ## Estado verificado
 
-* 48/48 testes de conformidade passam, com o fator M estimado = 15270 na
-  instância de exemplo;
+* 50/50 testes passam, com o fator M estimado = 8358 na instância de exemplo;
 * instância de exemplo: 29 aulas, 8 salas, 37 restrições, espaço ≈10⁴⁴;
-* instância 2026/1: 93 aulas alocáveis, 42 coortes, espaço ≈10²⁰¹, M = 149875 —
-  solução **viável** (0 violações rígidas) com população 120 e 300 gerações;
-* protocolo experimental sobre a instância 2026/1: 5/5 execuções viáveis,
-  F médio 4631,00 (dp 496,15), contra F = 7.207.777 da linha de base aleatória de
-  mesmo orçamento;
+* instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 77299;
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.
 
-Detalhamento, metodologia e ressalvas de leitura desses números em
-[`HISTORICO.md`](HISTORICO.md) §5.
+Os resultados registrados em [`HISTORICO.md`](HISTORICO.md) §5 (solução viável
+com população 120 e 300 gerações; 5/5 execuções viáveis, F médio 4631,00) foram
+obtidos com uma versão anterior da função objetivo, que tinha um termo a mais.
+Para reproduzi-los, use o código do commit `3b29efc` (ver `HISTORICO.md` §6).

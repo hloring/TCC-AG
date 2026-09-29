@@ -11,11 +11,10 @@ que nenhuma execução sobrescreve outra (ver `resultados.py`).
 from __future__ import annotations
 
 import argparse
-import json
 import time
 
 from .ag import AGTimetabling, ConfigAG
-from .avaliacao import Avaliador, Parametros, coortes_de_estudantes, coortes_de_restricoes
+from .avaliacao import Avaliador, Parametros
 from .dominios import construir_dominios, relatorio_dominios
 from .escritor import montar_solucao, salvar
 from .grade import gravar_grades
@@ -45,7 +44,6 @@ def main(argv=None) -> int:
         type=int,
         help="número de versão explícito; por padrão usa o menor ainda livre",
     )
-    p.add_argument("--coortes", help="JSON {nome: [id_aula, ...]}")
     p.add_argument("--populacao", type=int, default=100)
     p.add_argument("--geracoes", type=int, default=300)
     p.add_argument("--pc", type=float, default=0.9)
@@ -53,9 +51,6 @@ def main(argv=None) -> int:
     p.add_argument("--torneio", type=int, default=3)
     p.add_argument("--elite", type=int, default=2)
     p.add_argument("--semente", type=int, default=42)
-    p.add_argument("--peso-ociosidade", type=float, default=1.0)
-    p.add_argument("--folga-tolerada", type=int, default=3)
-    p.add_argument("--teto-lacuna", type=int, default=288)
     p.add_argument(
         "--deb",
         action="store_true",
@@ -86,23 +81,10 @@ def _executar(a, pasta) -> int:
     print(f"instância: {inst.nome}")
     print(relatorio_dominios(inst, dom))
 
-    if a.coortes:
-        with open(a.coortes, encoding="utf-8") as f:
-            coortes = json.load(f)
-        origem_coortes = a.coortes
-    else:
-        coortes = coortes_de_restricoes(inst) or coortes_de_estudantes(inst)
-        origem_coortes = "derivadas de NotOverlap/SameAttendees rígidos"
-    print(f"coortes consideradas na ociosidade: {len(coortes)}")
-
     av = Avaliador(
         inst,
         dom,
-        coortes,
         Parametros(
-            peso_ociosidade=a.peso_ociosidade,
-            folga_tolerada=a.folga_tolerada,
-            teto_lacuna=a.teto_lacuna,
             fator_dominancia=a.fator_dominancia,
             regras_viabilidade=a.deb,
         ),
@@ -170,9 +152,6 @@ def _executar(a, pasta) -> int:
             "torneio": a.torneio,
             "elite": a.elite,
             "semente": a.semente,
-            "peso_ociosidade": a.peso_ociosidade,
-            "folga_tolerada": a.folga_tolerada,
-            "teto_lacuna": a.teto_lacuna,
             "regras_viabilidade": a.deb,
             "fator_dominancia_fixo": a.fator_dominancia,
             "avaliacoes": a.populacao * a.geracoes,
@@ -184,8 +163,6 @@ def _executar(a, pasta) -> int:
             "restricoes": len(inst.restricoes),
             "dias": inst.nr_dias,
             "semanas": inst.nr_semanas,
-            "coortes": len(coortes),
-            "origem_das_coortes": origem_coortes,
             "dominio_medio": round(sum(tam) / len(tam), 1),
             "ordem_do_espaco_de_busca": f"10^{len(str(espaco)) - 1}",
             "pesos_optimization": {
@@ -196,7 +173,6 @@ def _executar(a, pasta) -> int:
             },
         },
         custo={
-            "ociosidade": custo.ociosidade,
             "violacoes_rigidas": custo.violacoes_rigidas,
             "conflitos_sala": custo.conflitos_sala,
             "total_rigidas": custo.total_rigidas,

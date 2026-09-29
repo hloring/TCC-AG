@@ -442,7 +442,13 @@ correção descrita em §4.1.
 
 ## 6. Como reproduzir
 
+Os resultados da seção 5 foram obtidos com uma versão anterior da função
+objetivo, com um termo que depois foi removido do código (as lacunas entre
+aulas passaram a ser penalizadas só pelo `MaxBreaks` da instância; ver
+`FUNDAMENTACAO.md` §5.1). Para reproduzi-los, use o código daquele momento:
+
 ```bash
+git checkout 3b29efc
 cd python
 pip install deap
 python testes.py

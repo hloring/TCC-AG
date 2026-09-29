@@ -125,31 +125,37 @@ portanto não podem ser eliminadas por domínio:
 
 ### 5.1 Forma
 
-    F(x) = W_o · Ocio(x)  +  M · H(x)  +  S(x)                          (minimizar)
+    F(x) = M · H(x)  +  S(x)                                           (minimizar)
 
     S(x) = w_t · Σᵢ p_tempo(xᵢ) + w_r · Σᵢ p_sala(xᵢ) + w_d · Σ_{c∈C_s} pen_c · v_c(x)
 
     H(x) = Σ_{c∈C_r} v_c(x) + ConflitosDeSala(x)
 
-* `Ocio(x)` — soma, por coorte, dia e semana, das lacunas de relógio entre aulas
-  consecutivas, com dois parâmetros: `folga_tolerada` (lacunas até esse valor são
-  o intervalo regular entre períodos e não contam) e `teto_lacuna` (lacunas
-  acima desse valor podem ser desconsideradas — opção institucional para não
-  contabilizar o almoço; o padrão conta tudo).
 * `w_t`, `w_r`, `w_d` — pesos do elemento `<optimization>` da instância
   (Müller et al., 2018, §3.6).
 * `v_c` — contagem de violações da §3.5 da especificação.
 
-Minimizar lacunas entre aulas é critério recorrente na literatura de timetabling
-(Schaerf, 1999; MirHassani, 2006, que o modela como *idle time* em programação
-inteira). Na própria ITC 2019 o análogo é a família `MaxBreaks`, que limita o
-número de intervalos por dia. A diferença é de granularidade: `MaxBreaks` conta
-*quantos* intervalos existem; `Ocio` mede *quanto tempo* eles somam — que é
-exatamente a grandeza que este trabalho minimiza.
+S(x) é a função objetivo da ITC 2019 sem o termo de alunos (§5.3); o termo M·H
+trata a viabilidade (§5.2).
+
+**Decisão: as lacunas entre aulas são penalizadas única e exclusivamente pelo
+`MaxBreaks`.** Na ITC 2019, as lacunas são tratadas pela família `MaxBreaks`,
+que limita o número de intervalos por dia. O modelo usa esse critério, que é o
+declarado na instância, sem acrescentar um termo próprio à função objetivo da
+competição. Os resultados de `HISTORICO.md` §5 foram obtidos antes desta
+decisão, com uma versão da função objetivo que tinha um termo a mais.
+
+Consequências da decisão:
+
+* lacunas de menos de 1 h (menos de 12 slots) não custam nada;
+* das lacunas de 1 h ou mais, só a 3ª em diante no mesmo dia custa, pois
+  `MaxBreaks(2,12)` admite duas por dia;
+* as lacunas dos professores deixam de custar, porque `MaxBreaks` só está
+  declarado para as 20 coortes de alunos.
 
 ### 5.2 Fator de dominância M
 
-`M` é escolhido de modo que `M > sup(W_o·Ocio + S)`, cota estimada
+`M` é escolhido de modo que `M > sup(S)`, cota estimada
 automaticamente em `_estimar_dominancia`. Com isso, qualquer solução viável
 domina qualquer solução inviável, e a ordem lexicográfica
 "viabilidade antes de qualidade" fica induzida por um escalar único.
@@ -196,29 +202,24 @@ As demais restrições de distribuição da instância são rígidas: 42 `NotOve
 (22 professores e 20 coortes) e 26 `DifferentDays` (encontros da mesma
 disciplina em dias diferentes).
 
-Fora do XML, o outro critério de qualidade é a ociosidade (§5.1). Cada slot de
-lacuna acima de 15 min custa `W_o = 1`, ou seja, 12 por hora. Sem `--coortes`, a
-ociosidade é medida sobre os 42 grupos de `NotOverlap` rígidos
-(`coortes_de_restricoes`), isto é, as 20 coortes **e** os 22 professores.
-
 Observações sobre a tabela:
 
 * **Escala relativa.** Uma hora de carga excedente custa 480, um intervalo a
-  mais custa 30, uma hora de ociosidade custa 12 e uma troca de sala custa 2. As
-  penalidades e os pesos do `<optimization>` impõem essa hierarquia sem que ela
-  esteja justificada.
+  mais custa 30, um par de aulas numa jornada longa custa 20 e uma troca de
+  sala custa 2. As penalidades e os pesos do `<optimization>` impõem essa
+  hierarquia sem que ela esteja justificada.
 * **Origem dos valores.** Os parâmetros 60, 12 e 126 e as penalidades 4, 3 e 2
   são os mesmos fixados em `dados/gerar_instancia_exemplo.py`, onde aparecem sem
   justificativa. A única diferença é `MaxBreaks`, que no exemplo é `(1,12)`. O
   script que gerou a instância 2026/1 não está no repositório.
-* **Sobreposição com a ociosidade.** `MaxBreaks` e `Ocio` medem as mesmas
-  lacunas com granularidades diferentes (§5.1). Uma janela de 1 h ou mais pode
-  ser penalizada nos dois termos.
+* **Lacunas: só `MaxBreaks`.** As lacunas entre aulas são penalizadas única e
+  exclusivamente pelo `MaxBreaks`, porque é o critério declarado na instância;
+  as restrições do XML são preservadas como vêm (§2, separação entre dados e
+  código). Ver §5.1.
 * **Contagem por pares.** `WorkDay` é binarizável: a penalidade cresce com o
   número de pares de aulas violados, e não com o número de dias violados.
-* **Abrangência diferente.** As três restrições de distribuição suaves valem só
-  para as 20 coortes de alunos. A ociosidade inclui também as lacunas dos
-  professores.
+* **Abrangência.** As três restrições de distribuição suaves valem só para as
+  20 coortes de alunos. As lacunas dos professores não são penalizadas.
 
 ## 6. Protocolo experimental
 
@@ -254,12 +255,15 @@ relatar não só o melhor valor, mas as condições e a dispersão que o produzi
 
 ## 7. Validação da implementação
 
-`testes.py` contém 48 casos, cada um reproduzindo uma fórmula da §3.5 da
+`testes.py` contém 50 casos. A maioria reproduz uma fórmula da §3.5 da
 especificação, incluindo os casos-limite: `SameTime` com durações diferentes,
 `SameDays` por inclusão de subconjunto, `Precedence` comparando semana antes de
 dia, `MergeBlocks` no limiar S, e `SameAttendees` com tempo de deslocamento
-exatamente igual à lacuna. A suíte cobre ainda a leitura da instância, a poda de
-domínio e o cálculo da ociosidade, e verifica o fator de dominância M estimado.
+exatamente igual à lacuna. A suíte cobre ainda a leitura da instância e a poda
+de domínio, e verifica o fator de dominância M estimado.
+Os casos acrescentados depois cobrem a única opção fora da especificação, as
+regras de Deb (§5.2), inclusive a reprodutibilidade de uma execução do AG nesse
+modo.
 
 ---
 

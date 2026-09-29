@@ -11,7 +11,7 @@ Convenções do formato (seção 3.1 do artigo):
     ao menos um dia e têm interseção no intervalo [start, start+length).
 
 Como `start` já é um índice absoluto de tempo real, toda aritmética de intervalo,
-span e ociosidade feita sobre slots é aritmética de relógio. Isso resolve
+span e lacunas feita sobre slots é aritmética de relógio. Isso resolve
 automaticamente a não-contiguidade entre turnos (M6→T1, T6→N1): a diferença
 `start_{k+1} - end_k` é o intervalo real em slots, não um salto de índice de
 período.
