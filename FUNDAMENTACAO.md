@@ -87,6 +87,17 @@ O operador de mutação sorteia dentro de D_i, de modo que a viabilidade unária
 **invariante** de toda a busca: nenhum indivíduo inviável nesse sentido é jamais
 gerado.
 
+**Encontros geminados.** O mesmo argumento cobre as aulas "casadas", isto é,
+dois horários seguidos da mesma disciplina. Em vez de uma restrição que prenda
+um horário ao outro (`SameDays` + `WorkDay`, penalizada ou rígida), cada opção
+`<time>` da aula já é um bloco de dois horários: M1–M2, M3–M4, ou M2–M3
+atravessando o intervalo de 15 min (23 slots). Assim, a geminação é garantida
+pelo domínio e nenhuma solução a viola. Na instância 2026/1, 91 das 93 aulas
+são blocos. As duas exceções, TCC I (EC9) e TCC II (EC10), têm um único horário
+semanal em todas as 28 opções, o que corresponde à alocação original. O script
+`dados/ajustar_instancia_2026_1.py` lista essas exceções a cada regeneração da
+instância.
+
 ### 3.3 O que sobra para a aptidão
 
 Restam apenas as restrições **n-árias**, que dependem de mais de um gene e
@@ -118,7 +129,8 @@ portanto não podem ser eliminadas por domínio:
     H(x) = Σ_{c∈C_r} v_c(x) + ConflitosDeSala(x)
 
 * `w_t`, `w_r`, `w_d` — pesos do elemento `<optimization>` da instância
-  (Müller et al., 2018, §3.6).
+  (Müller et al., 2018, §3.6). Valores padrão, significado e valores utilizados
+  de todos os pesos na §5.5.
 * `v_c` — contagem de violações da §3.5 da especificação.
 
 S(x) é a função objetivo da ITC 2019 sem o termo de alunos (§5.3); o termo M·H
@@ -204,6 +216,57 @@ Observações sobre a tabela:
   número de pares de aulas violados, e não com o número de dias violados.
 * **Abrangência.** As três restrições de distribuição suaves valem só para as
   20 coortes de alunos. As lacunas dos professores não são penalizadas.
+
+### 5.5 Pesos da função objetivo
+
+Os pesos são os multiplicadores dos termos de F (§5.1). As penalidades
+declaradas em cada opção `<time>` e `<room>` e em cada restrição suave (§5.4)
+não são pesos: são os dados que os pesos multiplicam, de modo que o custo de um
+evento em F é sempre peso × penalidade. Só as proporções entre esses custos
+importam: multiplicar todos os pesos pela mesma constante não muda qual solução
+é melhor.
+
+A coluna "Padrão no código" traz o valor usado quando a instância ou a linha de
+comando não informa o peso. A especificação da ITC 2019 não define padrão para
+os pesos do `<optimization>`: cada instância declara os seus (Müller, Rudová e
+Müllerová, 2018, §3.6). Como referência externa, a coluna "ITC 2019" resume a
+Tabela 5 de Müller, Rudová e Müllerová (2024), com os pesos das instituições da
+competição: faixa e mediana sobre as 13 linhas da tabela, que agrupa as
+instâncias por instituição.
+
+| Peso | Onde é definido | O que representa | Padrão no código | ITC 2019 (faixa; mediana) | Valor utilizado |
+|---|---|---|---|---|---|
+| `w_t` (`time`) | `<optimization time>` | Importância das preferências de horário. Multiplica a soma das `penalty` das opções `<time>` escolhidas. | 1 | 1 a 60; 3 | 1 na 2026/1, sem efeito, porque todas as opções têm `penalty="0"`. 3 na v2 (mediana da ITC), isto é, 18 por aula fora do turno de origem da coorte. |
+| `w_r` (`room`) | `<optimization room>` | Importância das preferências de sala. Multiplica a soma das `penalty` das opções `<room>` escolhidas. | 1 | 1 em todas | 2 na 2026/1, isto é, 2 por aula fora da sala original. 1 na v2 (valor de todas as instituições da ITC), isto é, 1 por aula. |
+| `w_d` (`distribution`) | `<optimization distribution>` | Importância das restrições de distribuição suaves. Multiplica Σ pen_c · v_c. | 1 | 5 a 30; 12 | 10 |
+| `w_s` (`student`) | `<optimization student>` | Importância dos conflitos de alunos. | 1 (lido, mas não usado; §5.3) | 4 a 100; 7 (ausente em 3 instituições) | 1, sem efeito no modelo de coortes. |
+| `M` | `_estimar_dominancia`, ou `--fator-dominancia` | Não é peso de qualidade: multiplica as violações rígidas para que a viabilidade venha antes da qualidade (§5.2). | estimado a partir da instância | não existe na ITC, que só pontua soluções viáveis | estimado: 77299 na 2026/1 e 78475 na v2. |
+
+Leitura dos valores utilizados frente à ITC 2019:
+
+* **Os pesos da ITC são institucionais.** Segundo os autores, eles foram
+  ajustados para que as soluções da competição correspondessem às produzidas
+  pelo UniTime em cada instituição (Müller, Rudová e Müllerová, 2024, §5.7). Não
+  há, portanto, um valor correto a copiar. O que se pode importar é o critério
+  de calibração: comparar a solução do AG com a alocação aceita pela instituição.
+* **Horário e sala.** Em todas as instituições da tabela, `room` vale 1 e `time`
+  vale no mínimo o mesmo, o que os autores atribuem ao horário ser em geral mais
+  importante que a sala. Na 2026/1, `time=1` e `room=2` invertem essa relação,
+  sem efeito prático, porque nenhuma opção de horário é penalizada. A v2 adota o
+  padrão da ITC, `time=3` (mediana) e `room=1` (valor de todas as
+  instituições), aplicado por `dados/ajustar_instancia_2026_1.py`: uma aula fora
+  do turno custa 18 e uma troca de sala custa 1.
+* **Distribuição.** `distribution=10` está dentro da faixa da ITC. Os autores
+  observam que o peso alto das restrições de distribuição compensa, em parte,
+  penalidades médias menores. Na 2026/1 acontece o contrário: o `MaxDayLoad`
+  conta slots excedentes, e as penalidades já são grandes antes do peso. Na
+  solução de `resultados/instancia_2026_1_versao_1`, o `MaxDayLoad` das duas
+  coortes de EC5 soma 3200 em F, contra 112 das trocas de sala e 0 de
+  `MaxBreaks` e `WorkDay`. Esse valor é o mínimo possível para elas: 34
+  horários semanais (340 slots) em 5 dias excedem 5 × 60 slots em pelo menos 40.
+* **Sem referência externa.** `M` não tem correspondente na ITC e é estimado a
+  partir da instância (§5.2). Fora ele, F não tem termo próprio: é a formulação
+  da competição (§5.1).
 
 ## 6. Protocolo experimental
 
