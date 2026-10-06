@@ -18,7 +18,7 @@ Como em `ag_tupc.main`, o experimento inteiro é gravado em pasta própria:
       experimento.json     os mesmos dados em forma legível por máquina
       log.txt              transcrição do terminal
 
-    python experimento.py ../dados/instancia_exemplo.xml --repeticoes 10
+    python experimento.py ../dados/2026_1/instancia_2026_1.xml --repeticoes 10
 """
 
 from __future__ import annotations

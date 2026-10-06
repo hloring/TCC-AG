@@ -15,7 +15,8 @@ onde:
   * `C_r` e `C_s` são os conjuntos de restrições de distribuição rígidas e
     suaves; `v_c` é a contagem de violações da seção 3.5 da ITC 2019;
   * `w_t, w_r, w_d` são os pesos de `<optimization>` (seção 3.6);
-  * `M` é o **fator de dominância**: escolhido de modo que M > sup(S), ele
+  * `M` é o **fator de dominância**: escolhido de modo que M > sup(S), com
+    uma cota por tipo de restrição (`_estimar_dominancia`), ele
     induz a ordem lexicográfica "viabilidade antes de qualidade" sobre um
     escalar único. É a penalização estática de alta magnitude discutida por
     Coello Coello (2002, §3.1); a alternativa sem
@@ -39,7 +40,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .dominios import Alelo
-from .modelo import Instancia
+from .modelo import Instancia, Restricao, conta_bits
 from .restricoes import divide_por_semanas, violacoes
 
 
@@ -114,17 +115,46 @@ class Avaliador:
 
     # ------------------------------------------------------------------ M
     def _estimar_dominancia(self) -> float:
-        """Cota superior grosseira de S, garantindo dominância."""
+        """Cota superior estrita de S (M > sup S), garantindo dominância."""
         i = self.inst
         max_t = sum(max((a.penal_tempo for a in d), default=0) for d in self.dominios)
         max_s = sum(max((a.penal_sala for a in d), default=0) for d in self.dominios)
-        max_d = 0
-        for r, ids in self.suaves:
-            n = len(ids)
-            max_d += r.penalidade * max(1, n * (n - 1) // 2)
+        max_d = sum(self._max_penalidade(r, ids) for r, ids in self.suaves)
         return 1.0 + i.peso_tempo * max_t + i.peso_sala * max_s + (
             i.peso_distribuicao * max_d
         )
+
+    def _max_penalidade(self, r: Restricao, ids: list[int]) -> int:
+        """Maior valor que a restrição suave `r` pode somar a `penal_distribuicao`.
+
+        As restrições por pares violam no máximo uma vez por par: n(n−1)/2
+        (Müller, Rudová e Müllerová, 2018, §3.5). As agregadas contam por dia;
+        numa semana, a soma sobre os dias não passa da contagem de um único dia
+        que recebesse todos os encontros semanais das aulas, porque
+        Σ_d max(0, x_d − L) ≤ max(0, Σ_d x_d − L) para x_d ≥ 0 e L ≥ 0. Se a
+        cota semanal é X, a soma sobre as nrWeeks semanas é no máximo
+        nrWeeks · X, e a divisão inteira por nrWeeks no custo deixa pen · X.
+        """
+        n, pen = len(ids), r.penalidade
+        if r.tipo == "MaxDays":
+            return pen * max(0, self.inst.nr_dias - r.parametros[0])
+        if r.tipo not in ("MaxDayLoad", "MaxBreaks", "MaxBlock"):  # por pares
+            return pen * (n * (n - 1) // 2)
+
+        def pior_semana(f) -> int:
+            """Σ_c max f(t) sobre as opções de horário t de cada aula c."""
+            return sum(
+                max((f(a.tempo) for a in self.dominios[i]), default=0) for i in ids
+            )
+
+        # um encontro por dia da opção de horário
+        encontros = pior_semana(lambda t: conta_bits(t.dias))
+        if r.tipo == "MaxDayLoad":
+            carga = pior_semana(lambda t: t.duracao * conta_bits(t.dias))
+            return pen * max(0, carga - r.parametros[0])
+        if r.tipo == "MaxBreaks":  # cada encontro forma no máximo um bloco
+            return pen * max(0, encontros - (r.parametros[0] + 1))
+        return pen * encontros  # MaxBlock: no máximo um bloco por encontro
 
     # ------------------------------------------------------------- decode
     def decodificar(self, ind) -> list[Alelo]:

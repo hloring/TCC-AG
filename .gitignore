@@ -8,8 +8,10 @@ __pycache__/
 # IDE
 .idea/
 
-# LaTeX (arquivos auxiliares da compilação; o PDF é versionado)
-monografia/monografia-template1/build/
+# monografia (mantida só localmente, fora do git)
+monografia/
+
+# LaTeX (arquivos auxiliares da compilação)
 *.aux
 *.bbl
 *.blg

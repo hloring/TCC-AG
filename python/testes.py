@@ -13,6 +13,7 @@ from ag_tupc.avaliacao import Avaliador, Custo, Parametros
 from ag_tupc.dominios import Alelo, construir_dominios
 from ag_tupc.leitor import ler_instancia
 from ag_tupc.modelo import (
+    Aula,
     Instancia,
     OpcaoTempo,
     Restricao,
@@ -149,9 +150,9 @@ checa(v("SameAttendees", (), [x, y]) == 1, "lacuna 2 < deslocamento 4 -> viola")
 checa(v("SameAttendees", (), [x, z]) == 0, "lacuna 4 >= deslocamento 4 -> ok")
 
 print("== leitor + domínios + avaliação ==")
-inst = ler_instancia("../dados/instancia_exemplo.xml")
+inst = ler_instancia("../dados/2026_1/instancia_2026_1.xml")
 dom = construir_dominios(inst)
-checa(inst.n_aulas == 29, f"29 aulas lidas (obtido {inst.n_aulas})")
+checa(inst.n_aulas == 93, f"93 aulas lidas (obtido {inst.n_aulas})")
 checa(all(len(d) > 0 for d in dom), "nenhum domínio vazio")
 sem_indisp = all(
     not inst.salas[a.sala].indisponivel_em(a.tempo)
@@ -167,7 +168,45 @@ rng = random.Random(1)
 ind = [rng.randrange(len(d)) for d in dom]
 c = av.custo(ind)
 checa(c.total_rigidas >= 0 and c.suave >= 0, f"custo de indivíduo aleatório: {c}")
-checa(av.M > 0, f"fator de dominância estimado M = {av.M:.0f}")
+checa(
+    av.M == 134939 and av.M > av.suave_ponderada(c),
+    f"fator de dominância estimado M = {av.M:.0f} (esperado 134939)",
+)
+
+print("== cota do fator de dominância M ==")
+
+
+def m_e_s(tipo, params, atribs, nr_semanas=1):
+    """M e S de uma instância com uma só restrição suave e domínios unitários.
+
+    Cada aula tem uma única opção, de modo que a solução é o pior caso.
+    """
+    ids = [f"c{k}" for k in range(len(atribs))]
+    inst = Instancia(nome="m", nr_dias=7, nr_semanas=nr_semanas, slots_por_dia=288)
+    inst.aulas = {a: Aula(a, precisa_sala=False) for a in ids}
+    inst.ordem_aulas = ids
+    inst.restricoes = [Restricao(tipo, params, False, 1, ids)]
+    av = Avaliador(inst, [[x] for x in atribs])
+    return av.M, av.suave_ponderada(av.custo([0] * len(atribs)))
+
+
+M, S = m_e_s("MaxDayLoad", (60,), [al("1000000", 90, 20)] * 17)
+checa(
+    S == 280 and M > S,
+    f"MaxDayLoad(60), 17 aulas de 20 slots num dia: S = 280 > 136 pares, M = {M:.0f}",
+)
+M, S = m_e_s("MaxDayLoad", (30,), [al("1010100", 90, 20, "11")] * 2, nr_semanas=2)
+checa(
+    S == 30 and M > S,
+    f"MaxDayLoad(30), 2 aulas em 3 dias e 2 semanas: S = 30, M = {M:.0f}",
+)
+seg_a_sex = [al("1111100", 90, 10), al("1111100", 110, 10)]
+M, S = m_e_s("MaxBreaks", (0, 1), seg_a_sex)
+checa(S == 5 and M > S, f"MaxBreaks(0,1) em 5 dias: S = 5 > 1 par, M = {M:.0f}")
+M, S = m_e_s("MaxBlock", (5, 1), seg_a_sex)
+checa(S == 10 and M > S, f"MaxBlock(5,1) em 5 dias: S = 10 > 1 par, M = {M:.0f}")
+M, S = m_e_s("MaxDays", (0,), [al("1010100", 90, 10)])
+checa(S == 3 and M > S, f"MaxDays(0), 1 aula em 3 dias: S = 3, M = {M:.0f}")
 
 print("== regras de viabilidade de Deb (2000) ==")
 viavel_ruim = Custo(penal_sala=1000, penal_distribuicao=500)
