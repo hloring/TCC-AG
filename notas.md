@@ -1,18 +1,20 @@
 # Notas
 
 Anotações do autor sobre o que falta no modelo. Cada item traz o texto
-original em citação e, abaixo dele, a situação verificada no código e nas
-instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
+original em citação e, abaixo dele, a situação verificada no código, nas
+instâncias 2026/1 e 2026/1 v2 e na monografia em 06/10/2026.
 
 | # | Anotação | Situação |
 |---|---|---|
-| 1 | Peso utilizado | pesos do `<optimization>` justificados pela ITC 2019; falta justificar as penalidades das suaves |
-| 2 | Restrições fracas | mantidas como na instância; lacunas só pelo `MaxBreaks`; falta justificar os valores |
-| 3 | Aulas casadas | garantidas pelo domínio; confirmar se o sentido é esse |
-| 4 | Preferências de horário | implementado na v2 (turno de origem da coorte) |
+| 1 | Peso utilizado | pesos do `<optimization>` justificados pela ITC 2019; `M` é cota estrita de S; falta justificar as penalidades das suaves |
+| 2 | Restrições fracas | mantidas como na instância; lacunas só pelo `MaxBreaks`; falta justificar os valores, que não têm origem registrada |
+| 3 | Aulas casadas | resolvido: são os dois horários da mesma aula, garantidos pelo domínio |
+| 4 | Preferências de horário | implementado na v2 (turno de origem da coorte); falta decidir a regra e justificar o valor 6 |
 | 5 | Penalidade por tipo | decidido manter a contagem da ITC 2019 |
-| 6 | Evitar ajustes manuais | Deb ligado ao AG (`--deb`); falta a comparação empírica |
-| 7 | Justificar tudo que foi usado | quadro em `FUNDAMENTACAO.md` §0; faltam os itens pendentes |
+| 6 | Evitar ajustes manuais | Deb ligado ao AG (`--deb`); falta a comparação empírica, com o código atual |
+| 7 | Justificar tudo que foi usado | quadro em `FUNDAMENTACAO.md` §0; faltam os parâmetros do AG, as penalidades das suaves e o valor 6 |
+
+Há ainda pendências que não vêm das anotações; estão no fim deste arquivo.
 
 ## 1. Peso utilizado
 
@@ -29,8 +31,11 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
 * Os pesos da ITC são institucionais: foram ajustados para reproduzir a grade
   aceita em cada instituição. O critério de calibração que se pode importar é
   comparar a solução do AG com a alocação original.
-* `M` é estimado a partir da instância (`_estimar_dominancia`): 77299 na
-  2026/1 e 78475 na v2.
+* `M` é estimado a partir da instância (`_estimar_dominancia`): 134939 na
+  2026/1 e 136115 na v2. Desde 06/10/2026 a estimativa usa uma cota por tipo
+  de restrição e é uma cota estrita de S (`FUNDAMENTACAO.md` §5.2); a anterior
+  (77299 e 78475) não cobria as restrições agregadas. M é recalculado a partir
+  dos pesos, então mudar um peso não exige ajustar M.
 * **Falta:** justificar as penalidades 4, 3 e 2 das restrições suaves (item 2)
   e, se for o caso, fazer um estudo de sensibilidade dos pesos.
 
@@ -46,12 +51,13 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
   não coexistem mais. Consequências: lacunas de menos de 1 h não custam, só a
   3ª lacuna longa do dia em diante custa, e as lacunas dos professores deixam
   de custar.
-* O `MaxDayLoad` domina o custo: na solução de
-  `resultados/instancia_2026_1_versao_1`, o das duas coortes de EC5 soma 3200 em
-  F, contra 112 das trocas de sala. Esse valor é inevitável, porque 34 horários
-  semanais não cabem em 5 dias de 5 h (§5.5).
+* O `MaxDayLoad` domina o custo: o das duas coortes de EC5 custa no mínimo 3200
+  em F em qualquer solução, porque 34 horários semanais não cabem em 5 dias de
+  5 h (§5.5 e seção "Limite inferior do custo de qualidade" da monografia). Na
+  solução de `resultados/instancia_2026_1_versao_1`, obtida ainda com a
+  ociosidade, ele somou exatamente 3200, contra 112 das trocas de sala.
 * **Falta:** justificar os parâmetros (60, 12, 126) e as penalidades (4, 3, 2),
-  que vêm de `dados/gerar_instancia_exemplo.py` sem justificativa.
+  que não têm origem registrada.
 
 ## 3. Aulas casadas
 
@@ -65,9 +71,9 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
   `dados/ajustar_instancia_2026_1.py` lista as exceções a cada regeneração.
 * A instância não tem restrições que prendam uma aula a outra (`SameDays`,
   `SameStart`, `SameTime` ou `Precedence`).
-* **Falta:** confirmar com o orientador se "aulas casadas" são os dois horários
-  da mesma aula (já atendido) ou aulas diferentes que precisam ficar juntas
-  (exigiria declarar essas restrições no XML; o código já as avalia).
+* **Decidido (06/10/2026):** "aulas casadas" são os dois horários da mesma
+  aula, o que o domínio já garante. Não é preciso declarar restrições entre
+  aulas diferentes no XML.
 
 ## 4. Preferências de horário
 
@@ -103,7 +109,9 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
 
 > evitar ponderar tudo, evitar ajustes manuais
 
-* O fator `M` é estimado automaticamente (`_estimar_dominancia`).
+* O fator `M` é estimado automaticamente (`_estimar_dominancia`) e, desde
+  06/10/2026, garante a ordenação lexicográfica em todo o espaço de busca
+  (item 1).
 * As regras de viabilidade de Deb (2000), que dispensam `M`, estão ligadas à
   seleção por torneio: `--deb` em `ag_tupc.main` e em `experimento.py`
   (`AGTimetabling._chave`, `Avaliador.chave_deb_de_custo`).
@@ -111,8 +119,13 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
   digitada por coorte.
 * Mesmo com Deb, continuam os pesos entre os critérios de qualidade (penalidades
   suaves e `<optimization>`); eles recaem nos itens 1 e 2.
+* `resultados/` só tem as duas execuções de 08/09/2026 (`instancia_2026_1_versao_1`
+  e `_versao_2`), feitas com a ociosidade e com o M daquela versão (149875), e
+  nenhuma pasta de experimento. Nada ali corresponde ao código atual.
 * **Falta:** comparar empiricamente Deb com a penalização escalar, rodando o
-  `experimento.py` com e sem `--deb`.
+  `experimento.py` com e sem `--deb` nas duas instâncias, já com o código atual.
+  O teste de Mann-Whitney previsto na metodologia da monografia ainda não está
+  implementado no `experimento.py`.
 
 ## 7. Justificar tudo que foi usado
 
@@ -123,11 +136,31 @@ instâncias 2026/1 e 2026/1 v2 em 29/09/2026.
   (justificada, ressalva ou pendente). ITC 2019, AG, Python, DEAP e Deb estão
   justificados, com apoio nas referências do TCC I (Abdipoor et al., 2023;
   Chen et al., 2021; Dunke e Nickel, 2023; Steiner, Pferschy e Schaerf, 2025).
-* **Falta (pendente):** os valores dos parâmetros do AG (§4.1); a taxa de
-  mutação efetiva, que é 0,2/n por gene e não o 1/n citado (§4); os parâmetros
-  e as penalidades das restrições suaves (§5.4); o valor `penalty="6"` da
-  preferência de turno.
+* A taxa de mutação efetiva (0,2/n por gene, e não o 1/n citado) já está
+  explicada na monografia (capítulo do algoritmo); falta decidir entre manter
+  `p_m = 0,2` e justificá-lo ou usar `p_m = 1`.
+* **Falta (pendente):**
+  * os valores dos parâmetros do AG (§4.1). A população padrão é 100 em
+    `ag_tupc.main` e 120 em `experimento.py`, e o número de execuções R não
+    foi fixado: a monografia sugere 30, o padrão do `experimento.py` é 10;
+  * os parâmetros e as penalidades das restrições suaves (§5.4);
+  * o valor `penalty="6"` da preferência de turno.
 * **Decidido:** a metodologia da proposta do TCC I (híbridos AG+TS e SA+TS,
   modelo PLIM) foi abandonada; o TCC II usa a implementação atual. As mudanças
-  estão registradas em [`FUNDAMENTACAO.md`](FUNDAMENTACAO.md) §8, e o
-  `metodologia.tex` da monografia precisa ser reescrito de acordo.
+  estão registradas em [`FUNDAMENTACAO.md`](FUNDAMENTACAO.md) §8 e no capítulo
+  de metodologia da monografia (`monografia/tcc2/capitulos/metodologia.tex`),
+  que traz a tabela de mudanças; falta conferir se os motivos descritos ali
+  correspondem às razões da mudança.
+
+## Outras pendências
+
+Não vêm das anotações acima, mas afetam o modelo ou os resultados:
+
+* **Coortes de EC3 e EC7.** Confirmar com a coordenação se os grupos G e T são
+  independentes. Se forem, é preciso acrescentar coortes que combinem um grupo
+  G e um grupo T, o que muda a instância. Convém decidir antes dos experimentos.
+* **Alocação original.** Avaliá-la pela mesma função objetivo, para obter os
+  valores de referência de H e S. Ela está marcada só nos comentários do XML, e
+  não há script que faça essa avaliação.
+* **Validador oficial.** Submeter as melhores soluções ao validador da ITC 2019
+  e registrar a concordância com o custo calculado pelo sistema.

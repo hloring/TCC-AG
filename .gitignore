@@ -10,6 +10,7 @@ __pycache__/
 
 # LaTeX (arquivos auxiliares da compilação; o PDF é versionado)
 monografia/monografia-template1/build/
+monografia/tcc2/build/
 *.aux
 *.bbl
 *.blg

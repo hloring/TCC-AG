@@ -22,15 +22,12 @@ python/
     grade.py        grade horária em HTML
     resultados.py   pasta versionada, resumo e log de cada execução
     main.py         CLI
-  testes.py         50 casos de conformidade e das regras de Deb
+  testes.py         55 casos de conformidade e das regras de Deb
   experimento.py    R execuções + linha de base aleatória
   visualizar.py     CLI avulsa da grade horária
 
 dados/
-  gerar_instancia_exemplo.py   gera uma instância de teste com a malha
-                               de períodos do CEFET-MG Timóteo
   ajustar_instancia_2026_1.py  deriva a v2 da instância 2026/1 (notas.md)
-  instancia_exemplo.xml
   2026_1/instancia_2026_1.xml     instância real do semestre 2026/1
   2026_1/instancia_2026_1_v2.xml  a mesma, com preferência de turno por coorte
 ```
@@ -138,9 +135,8 @@ restrição suave.
 
 ## Estado verificado
 
-* 50/50 testes passam, com o fator M estimado = 8358 na instância de exemplo;
-* instância de exemplo: 29 aulas, 8 salas, 37 restrições, espaço ≈10⁴⁴;
-* instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 77299;
+* 55/55 testes passam;
+* instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 134939;
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.
 
 Os resultados registrados em [`HISTORICO.md`](HISTORICO.md) §5 (solução viável

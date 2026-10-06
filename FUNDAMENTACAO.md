@@ -24,7 +24,7 @@ decisão do autor.
 | Modelo de coortes, sem o termo `student` | Turma fechada: o conflito de alunos vira `NotOverlap` na coorte | §5.3 | justificada |
 | Codificação direta | Domínio de cada aula já enumerado no XML; decodificação O(1) | §3.1 | justificada |
 | Restrição de domínio para as unárias | Preserva a viabilidade e dispensa um peso (Coello Coello, 2002) | §3.2 | justificada |
-| Geminação pelo domínio | Cada opção `<time>` já é um bloco de dois horários | §3.2 | ressalva: confirmar o sentido de "aulas casadas" |
+| Geminação pelo domínio | Cada opção `<time>` já é um bloco de dois horários | §3.2 | justificada |
 | AG geracional com elitismo | AG canônico (Goldberg, 1989); convergência com elitismo (Rudolph, 1994) | §4 | justificada |
 | Seleção por torneio | Independe da escala de F (Goldberg e Deb, 1991) | §4 | justificada |
 | Cruzamento uniforme | Codificação sem estrutura posicional (Syswerda, 1989) | §4 | justificada |
@@ -38,7 +38,7 @@ decisão do autor.
 | Fator M estimado da instância | Evita M mal dimensionado (Coello Coello, 2002) | §5.2 | justificada |
 | Regras de Deb (opção `--deb`) | Dispensam M; contraprova experimental | §5.2 | justificada |
 | Pesos do `<optimization>` | Padrão das instituições da ITC (Müller, Rudová e Müllerová, 2024) | §5.5 | justificada |
-| Parâmetros e penalidades das restrições suaves | Herdados do gerador da instância de exemplo | §5.4 | pendente |
+| Parâmetros e penalidades das restrições suaves | Sem origem registrada | §5.4 | pendente |
 | Preferência de turno na v2 | Turno derivado da alocação original, sem ajuste manual | §5.5 | ressalva: o valor `penalty="6"` não tem justificativa |
 | Protocolo: R execuções e linha de base aleatória | Barr et al. (1995) | §6 | ressalva: falta teste estatístico e R ainda não foi fixado |
 | Testes de conformidade | Cada fórmula da especificação verificada | §7 | justificada |
@@ -53,8 +53,7 @@ recurso e otimizando critérios de qualidade. A versão de decisão do problema 
 timetabling é NP-completa já em formulações bastante simplificadas (Even, Itai e
 Shamir, 1976). Isso justifica o recurso a metaheurísticas em vez de
 métodos exatos: para instâncias reais o espaço de busca é intratável
-(na instância de exemplo deste repositório, ≈10⁴⁴ combinações com apenas 29
-aulas).
+(na instância 2026/1, ≈10²⁰¹ combinações com 93 aulas).
 
 O levantamento de Lewis (2008) classifica as metaheurísticas para timetabling em
 três famílias (*one-stage*, *two-stage* e *relaxation*). A abordagem adotada
@@ -257,6 +256,35 @@ automaticamente em `_estimar_dominancia`. Com isso, qualquer solução viável
 domina qualquer solução inviável, e a ordem lexicográfica
 "viabilidade antes de qualidade" fica induzida por um escalar único.
 
+A cota soma o pior caso de cada termo de S, calculado sobre os domínios:
+
+    M = 1 + w_t · Σ_c max p_tempo + w_r · Σ_c max p_sala + w_d · Σ_k pen_k · v̄_k
+
+em que v̄_k é a maior contagem de violações da restrição suave k, já dividida
+por `nrWeeks` nos tipos em que o custo é dividido (`_max_penalidade`):
+
+| Tipo | v̄_k | Por quê |
+|---|---|---|
+| por pares (15 tipos) | n(n−1)/2 | no máximo uma violação por par (Müller, Rudová e Müllerová, 2018, §3.5) |
+| `MaxDayLoad(S)` | max(0, Σ_c max_t dur_t·\|dias_t\| − S) | carga semanal máxima das aulas, concentrada num só dia |
+| `MaxBreaks(R,S)` | max(0, E − (R+1)) | cada encontro forma no máximo um bloco |
+| `MaxBlock(M,S)` | E | idem; conta no máximo um bloco por encontro |
+| `MaxDays(D)` | max(0, nrDays − D) | não há mais que `nrDays` dias |
+
+E = Σ_c max_t \|dias_t\| é o número máximo de encontros semanais das aulas da
+restrição. As três agregadas por dia contam Σ_d max(0, x_d − L), com x_d ≥ 0 e
+L ≥ 0, e essa soma não passa de max(0, Σ_d x_d − L): por isso basta o caso em
+que toda a semana cai num só dia. A soma sobre as semanas é no máximo
+`nrWeeks` vezes a cota semanal, e a divisão inteira por `nrWeeks` no custo a
+reduz de novo à cota semanal.
+
+Até 06/10/2026 a estimativa usava n(n−1)/2 para todas as restrições, o que não
+é cota para as agregadas: uma coorte de 17 aulas de 20 slots num só dia excede
+`MaxDayLoad(60)` em 280 slots, contra 136 pares, e o M antigo (77299 na 2026/1
+e 78475 na v2) não garantia M > sup(S). Com a cota por tipo, M = 134939 na
+2026/1 e 136115 na v2, e `testes.py` verifica o pior caso de cada tipo
+agregado.
+
 É a **penalidade estática de alta magnitude** (Coello Coello, 2002, §3.1), cujo
 risco conhecido é M mal dimensionado: pequeno demais e a busca converge para
 inviáveis; grande demais e a superfície de aptidão vira um platô que não
@@ -329,9 +357,8 @@ Observações sobre a tabela:
   sala custa 2. As penalidades e os pesos do `<optimization>` impõem essa
   hierarquia sem que ela esteja justificada.
 * **Origem dos valores.** Os parâmetros 60, 12 e 126 e as penalidades 4, 3 e 2
-  são os mesmos fixados em `dados/gerar_instancia_exemplo.py`, onde aparecem sem
-  justificativa. A única diferença é `MaxBreaks`, que no exemplo é `(1,12)`. O
-  script que gerou a instância 2026/1 não está no repositório.
+  não têm origem registrada: o script que gerou a instância 2026/1 não está no
+  repositório.
 * **Lacunas: só `MaxBreaks`.** As lacunas entre aulas são penalizadas única e
   exclusivamente pelo `MaxBreaks`, porque é o critério declarado na instância;
   as restrições do XML são preservadas como vêm (§2, separação entre dados e
@@ -364,7 +391,7 @@ instâncias por instituição.
 | `w_r` (`room`) | `<optimization room>` | Importância das preferências de sala. Multiplica a soma das `penalty` das opções `<room>` escolhidas. | 1 | 1 em todas | 2 na 2026/1, isto é, 2 por aula fora da sala original. 1 na v2 (valor de todas as instituições da ITC), isto é, 1 por aula. |
 | `w_d` (`distribution`) | `<optimization distribution>` | Importância das restrições de distribuição suaves. Multiplica Σ pen_c · v_c. | 1 | 5 a 30; 12 | 10 |
 | `w_s` (`student`) | `<optimization student>` | Importância dos conflitos de alunos. | 1 (lido, mas não usado; §5.3) | 4 a 100; 7 (ausente em 3 instituições) | 1, sem efeito no modelo de coortes. |
-| `M` | `_estimar_dominancia`, ou `--fator-dominancia` | Não é peso de qualidade: multiplica as violações rígidas para que a viabilidade venha antes da qualidade (§5.2). | estimado a partir da instância | não existe na ITC, que só pontua soluções viáveis | estimado: 77299 na 2026/1 e 78475 na v2. |
+| `M` | `_estimar_dominancia`, ou `--fator-dominancia` | Não é peso de qualidade: multiplica as violações rígidas para que a viabilidade venha antes da qualidade (§5.2). | estimado a partir da instância | não existe na ITC, que só pontua soluções viáveis | estimado: 134939 na 2026/1 e 136115 na v2. |
 
 Leitura dos valores utilizados frente à ITC 2019:
 
@@ -430,12 +457,13 @@ relatar não só o melhor valor, mas as condições e a dispersão que o produzi
 
 ## 7. Validação da implementação
 
-`testes.py` contém 50 casos. A maioria reproduz uma fórmula da §3.5 da
+`testes.py` contém 55 casos. A maioria reproduz uma fórmula da §3.5 da
 especificação, incluindo os casos-limite: `SameTime` com durações diferentes,
 `SameDays` por inclusão de subconjunto, `Precedence` comparando semana antes de
 dia, `MergeBlocks` no limiar S, e `SameAttendees` com tempo de deslocamento
-exatamente igual à lacuna. A suíte cobre ainda a leitura da instância e a poda
-de domínio, e verifica o fator de dominância M estimado.
+exatamente igual à lacuna. A suíte cobre ainda a leitura da instância 2026/1 e a
+poda de domínio, e verifica o fator de dominância M estimado, inclusive o pior caso
+de cada restrição agregada (§5.2).
 Os casos acrescentados depois cobrem a única opção fora da especificação, as
 regras de Deb (§5.2), inclusive a reprodutibilidade de uma execução do AG nesse
 modo.

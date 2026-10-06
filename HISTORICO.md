@@ -28,7 +28,7 @@ Problem* (UCTP) sobre o formato XML da International Timetabling Competition
 | Código (`python/ag_tupc/`) | 8 módulos, ~1.100 linhas, dependência única: DEAP |
 | Testes de conformidade | 48 casos sobre a §3.5 da especificação |
 | Documentação | `README.md`, `FUNDAMENTACAO.md`, `notas` (anotações soltas) |
-| Instâncias | `dados/instancia_exemplo.xml` (29 aulas) e `dados/2026_1/instancia_2026_1.xml` (93 aulas alocáveis) |
+| Instâncias | `dados/2026_1/instancia_2026_1.xml` (93 aulas alocáveis) |
 
 O programa rodava, produzia soluções válidas e os 48 testes de conformidade
 passavam. Os problemas encontrados foram de três naturezas, todas elas do tipo
@@ -57,7 +57,7 @@ em português.
 
 Os comentários e *docstrings* já estavam, na maior parte, corretamente
 acentuados; sobraram três ocorrências. O achado mais sério não foi de acentuação
-isolada, mas de terminologia (§2.4): um termo mal traduzido do inglês que
+isolada, mas de terminologia (§2.3): um termo mal traduzido do inglês que
 aparecia na saída impressa do programa e, dali, iria para as tabelas do TCC.
 
 ### 2.2 Correções de acentuação
@@ -73,20 +73,7 @@ atributo `technique` do elemento `<solution>`, ou seja, era gravada com erro
 dentro de **todo arquivo de solução produzido** — inclusive os que seriam
 submetidos ao validador da competição ou anexados ao TCC.
 
-### 2.3 Correções nos dados
-
-O gerador `dados/gerar_instancia_exemplo.py` emitia um comentário XML sem
-acentos, replicado quatro vezes dentro de `dados/instancia_exemplo.xml`:
-
-```diff
-- <!-- coorte EC1: aulas da turma nao se sobrepoem -->
-+ <!-- coorte EC1: aulas da turma não se sobrepõem -->
-```
-
-Corrigido tanto no gerador quanto no XML já materializado, para que os dois
-fiquem consistentes sem exigir uma regeneração.
-
-### 2.4 Uniformização de terminologia: "duras" → "rígidas"
+### 2.3 Uniformização de terminologia: "duras" → "rígidas"
 
 Diagnóstico à parte da ortografia. O código chamava de **`duras`** o total de
 violações de restrições *hard* — tradução literal do inglês — enquanto toda a
@@ -115,7 +102,7 @@ exatamente o que cada número é:
 total_rigidas = violacoes_rigidas (distribuição) + conflitos_sala
 ```
 
-### 2.5 O que **não** foi alterado
+### 2.4 O que **não** foi alterado
 
 * **Identificadores, nomes de arquivo e opções de linha de comando**
   (`--populacao`, `--geracoes`, `solucao.xml`, `dominios.py`) continuam em ASCII.
@@ -310,7 +297,6 @@ contra a execução real. Todas eram números ou citações que iriam para o TCC
 | Onde | Afirmava | Verificado | Correção |
 |---|---|---|---|
 | `README.md`, `FUNDAMENTACAO.md` §7 | "o mesmo conjunto de **40** casos" | a suíte executa **48** asserções | 40 → 48 |
-| `README.md`, `FUNDAMENTACAO.md` §1 | espaço de busca da instância de exemplo "≈10⁵⁰" | o próprio relatório de domínios imprime `10^44` | 10⁵⁰ → 10⁴⁴ |
 | `FUNDAMENTACAO.md` §2 | "O solver de referência (UniTime) é descrito em Müller e Rudová (2020/2022)" | a lista de referências não tem esse trabalho; tem Müller e Rudová (2016) | citação ajustada para (2016), que é a que está na lista |
 | `python/ag_tupc/restricoes.py` | `if ordenado: ok = pred(...) else: ok = pred(...)` | os dois ramos eram idênticos | ramo removido; comentário explica que a ordem de declaração (i &lt; j) já é preservada pela iteração, que é o que o `Precedence` exige |
 
@@ -326,9 +312,9 @@ Ambiente: Windows 11, Python 3.14.3 com DEAP 1.4.
 
 ### 5.1 Conformidade com a especificação
 
-| Suíte | Casos | Resultado | Fator M na instância de exemplo |
-|---|---|---|---|
-| `python/testes.py` | 48 | 48/48 passam | 15270 |
+| Suíte | Casos | Resultado |
+|---|---|---|
+| `python/testes.py` | 48 | 48/48 passam |
 
 Cada caso reproduz uma fórmula da §3.5 da especificação, incluindo os
 casos-limite que separam uma leitura correta de uma aproximada: `SameTime` com
@@ -506,9 +492,6 @@ HISTORICO.md                          ▲ este documento
 notas.md                                anotações do autor, com a situação de cada item
 
 dados/
-  gerar_instancia_exemplo.py          ● comentário XML acentuado
-  instancia_exemplo.xml               ● comentários acentuados
-  coortes_exemplo.json / .txt           agrupamentos usados na ociosidade
   2026_1/instancia_2026_1.xml           instância real do semestre
 
 python/
