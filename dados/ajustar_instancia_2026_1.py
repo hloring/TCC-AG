@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deriva a instância 2026/1 v2 a partir da original, com as decisões de `notas.md`.
+"""Deriva a instância 2026/1 v2 a partir da original, com preferência de turno e pesos ajustados.
 
 O script que gerou `2026_1/instancia_2026_1.xml` não está no repositório. Em vez
 de editar o XML à mão, as mudanças do modelo são aplicadas por este script, que
@@ -8,23 +8,23 @@ mudança fica registrada em código e a v2 pode ser regerada a qualquer momento:
 
     python3 ajustar_instancia_2026_1.py
 
-Mudanças (os números remetem a `notas.md`):
+Mudanças:
 
-* **Item 4, preferência de horário.** Cada coorte (prefixo do id da classe,
+* **Preferência de horário.** Cada coorte (prefixo do id da classe,
   `EC3::...` → `EC3`) prefere o turno em que a maioria das suas aulas está na
   alocação original, marcada no XML pelo comentário "alocação original". Toda
   opção `<time>` fora desse turno recebe `penalty=PENALIDADE_FORA_DO_TURNO`. O
   turno preferido é derivado dos dados, e não digitado, para que nenhuma coorte
   dependa de ajuste manual.
-* **Item 1, pesos de `<optimization>`.** `time` e `room` passam ao padrão das
+* **Pesos de `<optimization>`.** `time` e `room` passam ao padrão das
   instituições da ITC 2019 (Müller, Rudová e Müllerová, 2024, Tabela 5): `room=1`,
   como em todas elas, e `time=3`, a mediana. A original tem `time=1` e `room=2`,
   que invertem a relação da ITC, em que o horário pesa ao menos o mesmo que a
-  sala. `distribution` e `student` não mudam (ver `FUNDAMENTACAO.md` §5.5).
-* **Item 2, restrições suaves.** Nada é alterado: `MaxDayLoad`, `MaxBreaks` e
+  sala. `distribution` e `student` não mudam.
+* **Restrições suaves.** Nada é alterado: `MaxDayLoad`, `MaxBreaks` e
   `WorkDay` ficam como declarados na instância original. `MaxBreaks` é o único
-  critério que penaliza lacunas (ver `FUNDAMENTACAO.md` §5.1 e §5.4).
-* **Item 3, encontros geminados.** Nada é alterado: a geminação já é garantida
+  critério que penaliza lacunas.
+* **Encontros geminados.** Nada é alterado: a geminação já é garantida
   pelo domínio, porque as opções `<time>` das aulas são blocos de dois horários.
   O script apenas lista as aulas cujas opções não são blocos, para que a
   exceção fique visível a cada regeneração.
