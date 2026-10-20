@@ -44,12 +44,13 @@ def main(argv=None) -> int:
         type=int,
         help="número de versão explícito; por padrão usa o menor ainda livre",
     )
-    p.add_argument("--populacao", type=int, default=100)
-    p.add_argument("--geracoes", type=int, default=300)
-    p.add_argument("--pc", type=float, default=0.9)
-    p.add_argument("--pm", type=float, default=0.2)
-    p.add_argument("--torneio", type=int, default=3)
-    p.add_argument("--elite", type=int, default=2)
+    padrao = ConfigAG()
+    p.add_argument("--populacao", type=int, default=padrao.tamanho_populacao)
+    p.add_argument("--geracoes", type=int, default=padrao.geracoes)
+    p.add_argument("--pc", type=float, default=padrao.prob_cruzamento)
+    p.add_argument("--pm", type=float, default=padrao.prob_mutacao)
+    p.add_argument("--torneio", type=int, default=padrao.torneio)
+    p.add_argument("--elite", type=int, default=padrao.n_elite)
     p.add_argument("--semente", type=int, default=42)
     p.add_argument(
         "--deb",

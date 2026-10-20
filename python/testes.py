@@ -208,6 +208,15 @@ checa(S == 10 and M > S, f"MaxBlock(5,1) em 5 dias: S = 10 > 1 par, M = {M:.0f}"
 M, S = m_e_s("MaxDays", (0,), [al("1010100", 90, 10)])
 checa(S == 3 and M > S, f"MaxDays(0), 1 aula em 3 dias: S = 3, M = {M:.0f}")
 
+print("== reprodutibilidade ==")
+cfg_curta = ConfigAG(tamanho_populacao=20, geracoes=10, semente=7)
+r1 = AGTimetabling(av, cfg_curta).executar(verboso=False)
+r2 = AGTimetabling(av, cfg_curta).executar(verboso=False)
+checa(
+    list(r1[0]) == list(r2[0]) and str(r1[1]) == str(r2[1]),
+    "mesma semente reproduz o mesmo melhor indivíduo (F escalar)",
+)
+
 print("== regras de viabilidade de Deb (2000) ==")
 viavel_ruim = Custo(penal_sala=1000, penal_distribuicao=500)
 inviavel_bom = Custo(violacoes_rigidas=1)
@@ -219,14 +228,6 @@ checa(
 checa(
     av.chave_deb_de_custo(inviavel_bom) < av.chave_deb_de_custo(inviavel_pior),
     "Deb: entre inviáveis, menos violações vem antes",
-)
-av_deb = Avaliador(inst, dom, Parametros(regras_viabilidade=True))
-cfg_curta = ConfigAG(tamanho_populacao=20, geracoes=10, semente=7)
-r1 = AGTimetabling(av_deb, cfg_curta).executar(verboso=False)
-r2 = AGTimetabling(av_deb, cfg_curta).executar(verboso=False)
-checa(
-    list(r1[0]) == list(r2[0]) and str(r1[1]) == str(r2[1]),
-    "Deb: mesma semente reproduz o mesmo melhor indivíduo",
 )
 
 print()

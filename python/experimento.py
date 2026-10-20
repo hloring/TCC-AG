@@ -60,9 +60,14 @@ def linha_de_base(av: Avaliador, amostras: int, semente: int):
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Protocolo experimental do AG-TUPC")
     p.add_argument("instancia")
+    padrao = ConfigAG()
     p.add_argument("--repeticoes", type=int, default=10)
-    p.add_argument("--populacao", type=int, default=120)
-    p.add_argument("--geracoes", type=int, default=300)
+    p.add_argument("--populacao", type=int, default=padrao.tamanho_populacao)
+    p.add_argument("--geracoes", type=int, default=padrao.geracoes)
+    p.add_argument("--pc", type=float, default=padrao.prob_cruzamento)
+    p.add_argument("--pm", type=float, default=padrao.prob_mutacao)
+    p.add_argument("--torneio", type=int, default=padrao.torneio)
+    p.add_argument("--elite", type=int, default=padrao.n_elite)
     p.add_argument("--semente-inicial", type=int, default=1000)
     p.add_argument(
         "--deb",
@@ -109,14 +114,19 @@ def _executar(a, pasta) -> int:
         f" ({'fixado' if a.fator_dominancia is not None else 'estimado'}); "
         f"comparação: {'regras de Deb (2000)' if a.deb else 'escalar F'}"
     )
-    print(f"linha de base aleatória ({orcamento} avaliações): F={fb:.1f} | {cb}\n")
+    print(f"linha de base aleatória ({orcamento} avaliações): F={fb:.1f} | {cb}")
+    print(
+        f"parâmetros: P={a.populacao} G={a.geracoes} pc={a.pc} pm={a.pm} "
+        f"k={a.torneio} elite={a.elite}\n"
+    )
 
     fs, tempos, viaveis = [], [], 0
     geracoes_viavel: list[int] = []
     custos = []
+    qualidade_viaveis: list[float] = []  # S das execuções com H = 0
     linhas_exec = [
         "execucao,semente,objetivo,total_rigidas,suave,segundos,"
-        "geracao_viavel,penal_tempo,penal_sala,penal_distribuicao\n"
+        "geracao_viavel,penal_tempo,penal_sala,penal_distribuicao,custo_qualidade\n"
     ]
     linhas_conv = ["execucao,geracao,melhor,media,pior,rigidas_melhor\n"]
     melhor_global = None  # (F, indivíduo, custo, segundos)
@@ -130,17 +140,24 @@ def _executar(a, pasta) -> int:
             ConfigAG(
                 tamanho_populacao=a.populacao,
                 geracoes=a.geracoes,
+                prob_cruzamento=a.pc,
+                prob_mutacao=a.pm,
+                torneio=a.torneio,
+                n_elite=a.elite,
                 semente=semente,
             ),
         )
         melhor, c = ag.executar(verboso=False)
         dt = time.perf_counter() - t0
         f = av.escalar(c)
+        s = av.suave_ponderada(c)
 
         fs.append(f)
         custos.append(c)
         tempos.append(dt)
         viaveis += c.total_rigidas == 0
+        if c.total_rigidas == 0:
+            qualidade_viaveis.append(s)
         if melhor_global is None or f < melhor_global[0]:
             melhor_global = (f, list(melhor), c, dt)
 
@@ -152,7 +169,7 @@ def _executar(a, pasta) -> int:
             geracoes_viavel.append(g_viavel)
         linhas_exec.append(
             f"{r + 1},{semente},{f},{c.total_rigidas},{c.suave},{dt:.2f},"
-            f"{g_viavel},{c.penal_tempo},{c.penal_sala},{c.penal_distribuicao}\n"
+            f"{g_viavel},{c.penal_tempo},{c.penal_sala},{c.penal_distribuicao},{s}\n"
         )
         for reg in ag.historico:
             linhas_conv.append(
@@ -170,6 +187,12 @@ def _executar(a, pasta) -> int:
         f"mín={min(fs):.1f} máx={max(fs):.1f}"
     )
     print(f"soluções viáveis: {viaveis}/{a.repeticoes}")
+    if qualidade_viaveis:
+        print(
+            f"S das viáveis: média={statistics.mean(qualidade_viaveis):.2f} "
+            f"mediana={statistics.median(qualidade_viaveis):.1f} "
+            f"mín={min(qualidade_viaveis):.1f} máx={max(qualidade_viaveis):.1f}"
+        )
     if geracoes_viavel:
         print(
             f"geração da primeira solução viável: média="
@@ -199,6 +222,10 @@ def _executar(a, pasta) -> int:
             "repeticoes": a.repeticoes,
             "populacao": a.populacao,
             "geracoes": a.geracoes,
+            "prob_cruzamento": a.pc,
+            "prob_mutacao": a.pm,
+            "torneio": a.torneio,
+            "elite": a.elite,
             "regras_viabilidade": a.deb,
             "fator_dominancia_fixo": a.fator_dominancia,
             "sementes": [a.semente_inicial + r for r in range(a.repeticoes)],
@@ -212,13 +239,31 @@ def _executar(a, pasta) -> int:
         },
         "fator_dominancia": av.M,
         "linha_de_base": {"objetivo": fb, "total_rigidas": cb.total_rigidas,
-                          "suave": cb.suave},
+                          "suave": cb.suave,
+                          "custo_qualidade": av.suave_ponderada(cb)},
         "objetivo": {
             "media": statistics.mean(fs),
             "desvio_padrao": dp,
             "minimo": min(fs),
             "maximo": max(fs),
+            "mediana": statistics.median(fs),
         },
+        # S com os pesos de <optimization>, só das execuções viáveis (F = S)
+        "custo_qualidade_viaveis": (
+            {
+                "media": statistics.mean(qualidade_viaveis),
+                "desvio_padrao": (
+                    statistics.stdev(qualidade_viaveis)
+                    if len(qualidade_viaveis) > 1
+                    else 0.0
+                ),
+                "mediana": statistics.median(qualidade_viaveis),
+                "minimo": min(qualidade_viaveis),
+                "maximo": max(qualidade_viaveis),
+            }
+            if qualidade_viaveis
+            else None
+        ),
         # médias de cada termo, sem os pesos de <optimization>
         "componentes_medios": {
             campo: statistics.mean(getattr(c, campo) for c in custos)
@@ -256,7 +301,7 @@ def _executar(a, pasta) -> int:
 
 def _markdown(d: dict, fs: list[float], custos: list) -> str:
     par, ii, lb = d["parametros"], d["instancia_info"], d["linha_de_base"]
-    obj = d["objetivo"]
+    obj, sv = d["objetivo"], d["custo_qualidade_viaveis"]
     linhas = [
         f"# Experimento — {d['pasta']}",
         "",
@@ -268,6 +313,8 @@ def _markdown(d: dict, fs: list[float], custos: list) -> str:
         f"sementes {par['sementes'][0]}–{par['sementes'][-1]}",
         f"* **Orçamento por execução:** {par['populacao']} × {par['geracoes']} = "
         f"{par['orcamento_de_avaliacoes']} avaliações",
+        f"* **Operadores:** p_c = {par['prob_cruzamento']}, p_m = {par['prob_mutacao']}, "
+        f"torneio k = {par['torneio']}, elite = {par['elite']}",
         f"* **Fator de dominância:** M = {d['fator_dominancia']:.0f}"
         f" ({'fixado' if par['fator_dominancia_fixo'] is not None else 'estimado'})",
         f"* **Comparação entre indivíduos:** "
@@ -281,11 +328,22 @@ def _markdown(d: dict, fs: list[float], custos: list) -> str:
         f"| F desvio-padrão | {obj['desvio_padrao']:.2f} |",
         f"| F mínimo (melhor) | {obj['minimo']:.1f} |",
         f"| F máximo (pior) | {obj['maximo']:.1f} |",
+        f"| F mediana | {obj['mediana']:.1f} |",
         f"| penalidade de tempo média | {d['componentes_medios']['penal_tempo']:.1f} |",
         f"| penalidade de sala média | {d['componentes_medios']['penal_sala']:.1f} |",
         f"| penalidade de distribuição média | "
         f"{d['componentes_medios']['penal_distribuicao']:.1f} |",
         f"| soluções viáveis | {d['solucoes_viaveis']} |",
+    ]
+    if sv:
+        linhas += [
+            f"| S médio (viáveis) | {sv['media']:.2f} |",
+            f"| S desvio-padrão (viáveis) | {sv['desvio_padrao']:.2f} |",
+            f"| S mediana (viáveis) | {sv['mediana']:.1f} |",
+            f"| S mínimo (viáveis) | {sv['minimo']:.1f} |",
+            f"| S máximo (viáveis) | {sv['maximo']:.1f} |",
+        ]
+    linhas += [
         (
             f"| geração da 1ª solução viável (média) | {d['geracao_viavel']['media']:.1f} |"
             if d["geracao_viavel"]
@@ -299,7 +357,7 @@ def _markdown(d: dict, fs: list[float], custos: list) -> str:
         "uniformemente nos domínios:",
         "",
         f"* F = {lb['objetivo']:.1f}",
-        f"* violações rígidas = {lb['total_rigidas']}, suave = {lb['suave']}",
+        f"* H = {lb['total_rigidas']}, S = {lb['custo_qualidade']:.1f}",
         "",
         (
             f"**Redução do AG sobre a linha de base: "
