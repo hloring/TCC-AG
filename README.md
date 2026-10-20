@@ -126,8 +126,8 @@ estimado.
 preferência de turno das turmas: as iniciais (EC1 a EC5) preferem a manhã, e as
 demais (EC7 a EC10), a tarde (`penalty="6"` nas opções `<time>` fora do turno;
 2 024 das 4 131 opções). Os pesos de `<optimization>` passam a `time="3"` e
-`room="1"`. As restrições de distribuição, inclusive `MaxBreaks`, são as mesmas
-da original. Não edite a v2 à mão; altere o script e regenere:
+`room="1"`. As restrições de distribuição são as mesmas da original, inclusive
+`MaxBreaks`, que nas duas tem penalidade zero. Não edite a v2 à mão; altere o script e regenere:
 
 ```bash
 cd dados
@@ -151,6 +151,6 @@ restrição suave.
 ## Estado verificado
 
 * 55/55 testes passam;
-* instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 134939;
-* instância 2026/1 v2: 2 024 opções de horário penalizadas, M = 136115;
+* instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 131429;
+* instância 2026/1 v2: 2 024 opções de horário penalizadas, M = 132605;
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.
