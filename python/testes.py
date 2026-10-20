@@ -150,7 +150,7 @@ checa(v("SameAttendees", (), [x, y]) == 1, "lacuna 2 < deslocamento 4 -> viola")
 checa(v("SameAttendees", (), [x, z]) == 0, "lacuna 4 >= deslocamento 4 -> ok")
 
 print("== leitor + domínios + avaliação ==")
-inst = ler_instancia("../dados/2026_1/instancia_2026_1.xml")
+inst = ler_instancia("../dados/2026_1/instancia_2026_1_v2.xml")
 dom = construir_dominios(inst)
 checa(inst.n_aulas == 93, f"93 aulas lidas (obtido {inst.n_aulas})")
 checa(all(len(d) > 0 for d in dom), "nenhum domínio vazio")
@@ -169,8 +169,8 @@ ind = [rng.randrange(len(d)) for d in dom]
 c = av.custo(ind)
 checa(c.total_rigidas >= 0 and c.suave >= 0, f"custo de indivíduo aleatório: {c}")
 checa(
-    av.M == 134939 and av.M > av.suave_ponderada(c),
-    f"fator de dominância estimado M = {av.M:.0f} (esperado 134939)",
+    av.M == 136115 and av.M > av.suave_ponderada(c),
+    f"fator de dominância estimado M = {av.M:.0f} (esperado 136115)",
 )
 
 print("== cota do fator de dominância M ==")
