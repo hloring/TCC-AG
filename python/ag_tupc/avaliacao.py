@@ -24,7 +24,8 @@ onde:
     como modo opcional de comparação.
 
 S(x) é a função objetivo da ITC 2019 sem o termo de alunos. As lacunas entre
-aulas só são penalizadas pelas restrições `MaxBreaks` declaradas na instância.
+aulas só seriam penalizadas por restrições `MaxBreaks`; na instância 2026/1 elas
+têm penalidade zero e, por isso, ficam fora de `suaves` e de M.
 
 Restrições **unárias** (tempo/sala permitidos, sala disponível) não aparecem em
 F: elas foram eliminadas por restrição de domínio em `dominios.py`.

@@ -6450,7 +6450,16 @@
       <class id="EC8::TEES. DBF|U|1"/>
       <class id="EC8::TEES. DBF|U|2"/>
     </distribution>
-    <!-- suaves: qualidade da grade de cada coorte -->
+    <!--
+         suaves: qualidade da grade de cada coorte.
+         MaxDayLoad(60): no máximo 60 slots (6 horários-aula, um turno completo)
+           de aula por dia, a maior carga diária da alocação original fora de EC5.
+         WorkDay(126): jornada de até 10h30 do início da primeira aula ao fim da
+           última; separa a jornada mais longa da alocação original fora de EC5
+           (9h, 10:50 às 19:50) do dia de EC5 que vai das 07:00 às 18:15.
+         MaxBreaks(2,12): penalidade 0. Nunca é violada na alocação original nem
+           nas soluções do AG; fica declarada, mas não entra no custo.
+    -->
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC1 T1 -->
       <class id="EC1::CFVR|U|1"/>
       <class id="EC1::CFVR|U|2"/>
@@ -6463,7 +6472,7 @@
       <class id="EC1::Lab. Cic. E.E.|T1|1"/>
       <class id="EC1::Lab. FPI|T1|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC1 T1 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC1 T1 -->
       <class id="EC1::CFVR|U|1"/>
       <class id="EC1::CFVR|U|2"/>
       <class id="EC1::CFVR|U|3"/>
@@ -6499,7 +6508,7 @@
       <class id="EC1::Lab. Cic. E.E.|T2|1"/>
       <class id="EC1::Lab. FPI|T2|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC1 T2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC1 T2 -->
       <class id="EC1::CFVR|U|1"/>
       <class id="EC1::CFVR|U|2"/>
       <class id="EC1::CFVR|U|3"/>
@@ -6535,7 +6544,7 @@
       <class id="EC1::Lab. Cic. E.E.|T3|1"/>
       <class id="EC1::Lab. FPI|T3|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC1 T3 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC1 T3 -->
       <class id="EC1::CFVR|U|1"/>
       <class id="EC1::CFVR|U|2"/>
       <class id="EC1::CFVR|U|3"/>
@@ -6563,7 +6572,7 @@
       <class id="EC10::Estágio-EC|U|1"/>
       <class id="EC10::TCCII-EP|U|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC10 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC10 -->
       <class id="EC10::Estágio-EC|U|1"/>
       <class id="EC10::TCCII-EP|U|1"/>
     </distribution>
@@ -6577,7 +6586,7 @@
       <class id="EC2::IS|U|1"/>
       <class id="EC2::IS|U|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC2 -->
       <class id="EC2::GAAL|U|1"/>
       <class id="EC2::GAAL|U|2"/>
       <class id="EC2::IS|U|1"/>
@@ -6603,7 +6612,7 @@
       <class id="EC3::Lab. POO|G1|1"/>
       <class id="EC3::RCII|G1|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC3 G1 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC3 G1 -->
       <class id="EC3::AOCI|U|1"/>
       <class id="EC3::AOCI|U|2"/>
       <class id="EC3::BDII|U|1"/>
@@ -6645,7 +6654,7 @@
       <class id="EC3::Lab. POO|G2|1"/>
       <class id="EC3::RCII|G2|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC3 G2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC3 G2 -->
       <class id="EC3::AOCI|U|1"/>
       <class id="EC3::AOCI|U|2"/>
       <class id="EC3::BDII|U|1"/>
@@ -6684,7 +6693,7 @@
       <class id="EC3::POO|U|1"/>
       <class id="EC3::Lab. RCII|T1|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC3 T1 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC3 T1 -->
       <class id="EC3::AOCI|U|1"/>
       <class id="EC3::AOCI|U|2"/>
       <class id="EC3::BDII|U|1"/>
@@ -6717,7 +6726,7 @@
       <class id="EC3::POO|U|1"/>
       <class id="EC3::Lab. RCII|T2|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC3 T2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC3 T2 -->
       <class id="EC3::AOCI|U|1"/>
       <class id="EC3::AOCI|U|2"/>
       <class id="EC3::BDII|U|1"/>
@@ -6750,7 +6759,7 @@
       <class id="EC3::POO|U|1"/>
       <class id="EC3::Lab. RCII|T3|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC3 T3 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC3 T3 -->
       <class id="EC3::AOCI|U|1"/>
       <class id="EC3::AOCI|U|2"/>
       <class id="EC3::BDII|U|1"/>
@@ -6778,7 +6787,7 @@
       <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G1|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC4 G1 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC4 G1 -->
       <class id="EC4::AOCII|U|1"/>
       <class id="EC4::TE. Prog. C|U|1"/>
       <class id="EC4::TE. Prog. C|U|2"/>
@@ -6796,7 +6805,7 @@
       <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G2|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC4 G2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC4 G2 -->
       <class id="EC4::AOCII|U|1"/>
       <class id="EC4::TE. Prog. C|U|1"/>
       <class id="EC4::TE. Prog. C|U|2"/>
@@ -6827,7 +6836,7 @@
       <class id="EC5::MNC|G1|1"/>
       <class id="EC5::MNC|G1|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC5 G1 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC5 G1 -->
       <class id="EC5::AEDII|U|1"/>
       <class id="EC5::AEDII|U|2"/>
       <class id="EC5::CLP|U|1"/>
@@ -6884,7 +6893,7 @@
       <class id="EC5::MNC|G2|1"/>
       <class id="EC5::MNC|G2|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC5 G2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC5 G2 -->
       <class id="EC5::AEDII|U|1"/>
       <class id="EC5::AEDII|U|2"/>
       <class id="EC5::CLP|U|1"/>
@@ -6935,7 +6944,7 @@
       <class id="EC7::SE II|G1|1"/>
       <class id="EC7::SE II|G1|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC7 G1 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 G1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
       <class id="EC7::DM|U|1"/>
@@ -6974,7 +6983,7 @@
       <class id="EC7::SE II|G2|1"/>
       <class id="EC7::SE II|G2|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC7 G2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 G2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
       <class id="EC7::DM|U|1"/>
@@ -7011,7 +7020,7 @@
       <class id="EC7::CDI|Grupo 1|1"/>
       <class id="EC7::CDI|Grupo 1|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC7 Grupo 1 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 Grupo 1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
       <class id="EC7::DM|U|1"/>
@@ -7044,7 +7053,7 @@
       <class id="EC7::CDI|Grupo 2|1"/>
       <class id="EC7::CDI|Grupo 2|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC7 Grupo 2 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 Grupo 2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
       <class id="EC7::DM|U|1"/>
@@ -7072,7 +7081,7 @@
       <class id="EC8::TEES. DBF|U|1"/>
       <class id="EC8::TEES. DBF|U|2"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC8 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC8 -->
       <class id="EC8::Otimi. I|U|1"/>
       <class id="EC8::Otimi. I|U|2"/>
       <class id="EC8::TEES. DBF|U|1"/>
@@ -7089,7 +7098,7 @@
       <class id="EC9::OE-EP|U|1"/>
       <class id="EC9::TCCI-EP|U|1"/>
     </distribution>
-    <distribution type="MaxBreaks(2,12)" penalty="3">   <!-- coorte: EC9 -->
+    <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC9 -->
       <class id="EC9::MP-EC|U|1"/>
       <class id="EC9::OE-EP|U|1"/>
       <class id="EC9::TCCI-EP|U|1"/>

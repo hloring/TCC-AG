@@ -21,8 +21,8 @@ Mudanças:
   que invertem a relação da ITC, em que o horário pesa ao menos o mesmo que a
   sala. `distribution` e `student` não mudam.
 * **Restrições suaves.** Nada é alterado: `MaxDayLoad`, `MaxBreaks` e
-  `WorkDay` ficam como declarados na instância original. `MaxBreaks` é o único
-  critério que penaliza lacunas.
+  `WorkDay` ficam como declarados na instância original, onde `MaxBreaks` tem
+  penalidade zero.
 * **Encontros geminados.** Nada é alterado: a geminação já é garantida
   pelo domínio, porque as opções `<time>` das aulas são blocos de dois horários.
   O script apenas lista as aulas cujas opções não são blocos, para que a
