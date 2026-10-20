@@ -3,10 +3,6 @@
 Algoritmo genético para o *University Course Timetabling Problem*, lendo e
 escrevendo o formato XML da International Timetabling Competition 2019.
 
-A justificativa bibliográfica de cada decisão de projeto está em
-[`FUNDAMENTACAO.md`](FUNDAMENTACAO.md); o histórico de desenvolvimento, em
-[`HISTORICO.md`](HISTORICO.md).
-
 ## Estrutura
 
 ```
@@ -27,7 +23,7 @@ python/
   visualizar.py     CLI avulsa da grade horária
 
 dados/
-  ajustar_instancia_2026_1.py  deriva a v2 da instância 2026/1 (notas.md)
+  ajustar_instancia_2026_1.py  deriva a v2 da instância 2026/1
   2026_1/instancia_2026_1.xml     instância real do semestre 2026/1
   2026_1/instancia_2026_1_v2.xml  a mesma, com preferência de turno por coorte
 ```
@@ -109,7 +105,7 @@ estimado.
 ## Instância 2026/1 v2
 
 `dados/2026_1/instancia_2026_1_v2.xml` é derivada da original por
-`dados/ajustar_instancia_2026_1.py`, com a decisão do item 4 de `notas.md`:
+`dados/ajustar_instancia_2026_1.py`, com a
 preferência de cada coorte pelo seu turno de origem (`penalty="6"` nas opções
 `<time>` fora dele). As restrições de distribuição, inclusive `MaxBreaks`, são
 as mesmas da original. Não edite a v2 à mão; altere o script e regenere:
@@ -138,8 +134,3 @@ restrição suave.
 * 55/55 testes passam;
 * instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 134939;
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.
-
-Os resultados registrados em [`HISTORICO.md`](HISTORICO.md) §5 (solução viável
-com população 120 e 300 gerações; 5/5 execuções viáveis, F médio 4631,00) foram
-obtidos com uma versão anterior da função objetivo, que tinha um termo a mais.
-Para reproduzi-los, use o código do commit `3b29efc` (ver `HISTORICO.md` §6).

@@ -7,27 +7,3 @@ __pycache__/
 
 # IDE
 .idea/
-
-# monografia (mantida só localmente, fora do git)
-monografia/
-
-# LaTeX (arquivos auxiliares da compilação)
-*.aux
-*.bbl
-*.blg
-*.brf
-*.idx
-*.ilg
-*.ind
-*.lof
-*.lot
-*.loa
-*.lol
-*.log
-*.out
-*.toc
-*.xdv
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-*.synctex(busy)

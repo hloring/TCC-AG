@@ -40,8 +40,7 @@ implementada aqui (`_torneio`) em vez de reaproveitar `deap.tools.selTournament`
 o operador do DEAP sorteia pelo módulo `random` **global**, que a semente da
 configuração não alcança, de modo que duas execuções com a mesma semente
 produziriam resultados diferentes. Com a implementação própria, a execução é
-determinística dada a semente, como exige o protocolo experimental
-(ver `FUNDAMENTACAO.md`, §6). O operador é o mesmo do DEAP: `k` sorteios com
+determinística dada a semente, como exige o protocolo experimental. O operador é o mesmo do DEAP: `k` sorteios com
 reposição de `tournsize` candidatos, vencendo o de melhor aptidão.
 """
 
