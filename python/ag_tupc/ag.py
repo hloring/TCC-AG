@@ -7,7 +7,7 @@ Escolhas de projeto e sua fundamentação
   torna a sequência do melhor indivíduo
   monotônica e é condição suficiente usual para convergência ao ótimo global em
   tempo infinito (Rudolph, 1994).
-* **Seleção por torneio (k = 3).** Independe da escala do valor de aptidão —
+* **Seleção por torneio (k = 5).** Independe da escala do valor de aptidão —
   propriedade necessária aqui, porque o termo `M · H(x)` produz valores de
   magnitudes muito diferentes entre indivíduos viáveis e inviáveis, o que
   degradaria a seleção proporcional (roleta). Análise comparativa de esquemas
@@ -18,9 +18,13 @@ Escolhas de projeto e sua fundamentação
   vetor não são aulas relacionadas, de modo que blocos contíguos não constituem
   *building blocks* significativos.
 * **Mutação por reamostragem no domínio.** O alelo é sorteado uniformemente em
-  D_i, preservando por construção a viabilidade unária. Taxa por gene de 1/n,
-  o valor padrão recomendado para codificações de comprimento n
-  (Mühlenbein, 1992).
+  D_i, preservando por construção a viabilidade unária. Todo filho passa pela
+  mutação (p_m = 1) e cada gene muda com probabilidade 1/n, de modo que um
+  filho recebe em média uma alteração, a taxa recomendada para codificações de
+  comprimento n (Mühlenbein, 1992).
+* **Parâmetros.** Os padrões de `ConfigAG` são os da calibração descrita na
+  monografia (P = 120, p_c = 0,9, p_m = 1,0, k = 5, e = 2), reproduzível por
+  `calibracao.py`.
 * **Framework.** DEAP (Fortin et al., 2012, JMLR 13:2171–2175).
 
 Comparação entre indivíduos
@@ -62,12 +66,12 @@ if not hasattr(creator, "Individuo"):
 
 @dataclass
 class ConfigAG:
-    tamanho_populacao: int = 100
+    tamanho_populacao: int = 120
     geracoes: int = 300
     prob_cruzamento: float = 0.9
-    prob_mutacao: float = 0.2       # probabilidade de aplicar mutação ao indivíduo
+    prob_mutacao: float = 1.0       # probabilidade de aplicar mutação ao indivíduo
     prob_gene: float | None = None  # probabilidade por gene; None => 1/n
-    torneio: int = 3
+    torneio: int = 5
     n_elite: int = 2
     semente: int | None = 42
 

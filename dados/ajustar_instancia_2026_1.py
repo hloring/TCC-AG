@@ -10,12 +10,11 @@ mudança fica registrada em código e a v2 pode ser regerada a qualquer momento:
 
 Mudanças:
 
-* **Preferência de horário.** Cada coorte (prefixo do id da classe,
-  `EC3::...` → `EC3`) prefere o turno em que a maioria das suas aulas está na
-  alocação original, marcada no XML pelo comentário "alocação original". Toda
-  opção `<time>` fora desse turno recebe `penalty=PENALIDADE_FORA_DO_TURNO`. O
-  turno preferido é derivado dos dados, e não digitado, para que nenhuma coorte
-  dependa de ajuste manual.
+* **Preferência de horário.** As turmas iniciais, do 1º ao 5º período (EC1 a
+  EC5), preferem a manhã, e as demais (EC7 a EC10) preferem a tarde. A turma é
+  o prefixo do id da classe (`EC3::...` → `EC3`). Toda opção `<time>` fora do
+  turno preferido recebe `penalty=PENALIDADE_FORA_DO_TURNO`, de modo que a aula
+  pode ficar fora do turno, mas a um custo.
 * **Pesos de `<optimization>`.** `time` e `room` passam ao padrão das
   instituições da ITC 2019 (Müller, Rudová e Müllerová, 2024, Tabela 5): `room=1`,
   como em todas elas, e `time=3`, a mediana. A original tem `time=1` e `room=2`,
@@ -38,7 +37,6 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections import Counter, defaultdict
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -51,6 +49,9 @@ PESO_TEMPO, PESO_SALA = 3, 1
 
 # uma aula fora do turno preferido custa 6 × peso `time` (3) = 18 em F
 PENALIDADE_FORA_DO_TURNO = 6
+
+# turmas até este período preferem a manhã; as seguintes, a tarde
+ULTIMO_PERIODO_MANHA = 5
 
 # fronteiras dos turnos em slots de 5 min contados da meia-noite: T1 começa no
 # slot 156 (13:00) e N1 no 219 (18:15)
@@ -77,19 +78,15 @@ def coorte(id_classe: str) -> str:
     return id_classe.split("::")[0]
 
 
-def turnos_de_origem(linhas: list[str]) -> dict[str, str]:
-    """Turno em que está a maioria das aulas de cada coorte na alocação original."""
-    contagem: dict[str, Counter] = defaultdict(Counter)
-    classe = None
+def turnos_preferidos(linhas: list[str]) -> dict[str, str]:
+    """Turno preferido de cada turma: manhã até o 5º período, tarde depois."""
+    preferido = {}
     for linha in linhas:
         m = RE_CLASSE.search(linha)
         if m:
-            classe = m.group(1)
-            continue
-        m = RE_TEMPO.search(linha)
-        if m and classe and "alocação original" in linha:
-            contagem[coorte(classe)][turno(int(m.group(1)))] += 1
-    return {c: n.most_common(1)[0][0] for c, n in contagem.items()}
+            c = coorte(m.group(1))
+            preferido[c] = "manhã" if int(c[2:]) <= ULTIMO_PERIODO_MANHA else "tarde"
+    return preferido
 
 
 def aulas_nao_geminadas(linhas: list[str]) -> list[str]:
@@ -140,7 +137,7 @@ def cabecalho(preferido: dict[str, str]) -> list[str]:
         "  Não edite à mão: altere o script e regenere.",
         f"  Pesos de <optimization>: time=\"{PESO_TEMPO}\" e room=\"{PESO_SALA}\", padrão da ITC 2019.",
         f"  Preferência de horário: penalty=\"{PENALIDADE_FORA_DO_TURNO}\" nas opções <time> fora do turno",
-        f"  de origem da coorte ({turnos}).",
+        f"  preferido da turma ({turnos}).",
         "  Restrições de distribuição: iguais às da instância original.",
         "-->",
     ]
@@ -153,7 +150,7 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
 
     linhas = a.entrada.read_text(encoding="utf-8").splitlines()
-    preferido = turnos_de_origem(linhas)
+    preferido = turnos_preferidos(linhas)
     novas, n_pen = ajustar(linhas, preferido)
 
     # nome do problema e cabeçalho identificam a variante
@@ -165,7 +162,7 @@ def main(argv=None) -> int:
 
     a.saida.write_text("\n".join(novas) + "\n", encoding="utf-8")
 
-    print(f"turno de origem por coorte: {preferido}", file=sys.stderr)
+    print(f"turno preferido por turma: {preferido}", file=sys.stderr)
     print(f"opções <time> penalizadas: {n_pen}", file=sys.stderr)
     print(f"aulas não geminadas (opções menores que um bloco): {aulas_nao_geminadas(linhas)}", file=sys.stderr)
     print(f"gravado em {a.saida}", file=sys.stderr)
