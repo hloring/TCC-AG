@@ -1,7 +1,12 @@
-# AG-TUPC — leitor ITC 2019 + algoritmo genético
+# AG-TUPC — modelo do curso no formato ITC 2019 + avaliador + AG validador
 
-Algoritmo genético para o *University Course Timetabling Problem*, lendo e
-escrevendo o formato XML da International Timetabling Competition 2019.
+Modelo do problema de horários do curso de Engenharia de Computação do
+CEFET-MG Campus Timóteo, registrado no formato XML da International
+Timetabling Competition 2019. O repositório traz a instância do semestre
+2026/1, o avaliador das restrições, a avaliação da grade usada pela
+coordenação (alocação original) dentro do modelo e um algoritmo genético que
+serve de validador: verifica que o modelo permite gerar grades viáveis
+automaticamente.
 
 ## Estrutura
 
@@ -15,10 +20,12 @@ python/
     avaliacao.py    função objetivo: M·rígidas + suaves
     ag.py           AG em DEAP (torneio, uniforme, elitismo)
     escritor.py     serialização do <solution>
+    original.py     alocação original da coordenação, lida da instância
     grade.py        grade horária em HTML
     resultados.py   pasta versionada, resumo e log de cada execução
     main.py         CLI
-  testes.py         55 casos de conformidade e das regras de Deb
+  testes.py         58 casos de conformidade, da alocação original e das regras de Deb
+  avaliar_original.py  avalia no modelo a grade usada pela coordenação
   experimento.py    R execuções + linha de base aleatória
   calibracao.py     grade fatorial de parâmetros com orçamento fixo
   visualizar.py     CLI avulsa da grade horária
@@ -37,6 +44,9 @@ cd python
 
 python testes.py                        # validação
 
+python avaliar_original.py ../dados/2026_1/instancia_2026_1_v2.xml \
+    --resultados ../resultados          # a grade da coordenação no modelo
+
 python -m ag_tupc.main ../dados/2026_1/instancia_2026_1.xml \
     --populacao 120 --geracoes 300 --resultados ../resultados
 
@@ -48,7 +58,10 @@ python calibracao.py ../dados/2026_1/instancia_2026_1.xml \
 ```
 
 Sem flags, os parâmetros do AG são os da calibração descrita na monografia
-(P = 120, G = 300, p_c = 0,9, p_m = 1,0, k = 5, elite 2).
+(P = 120, G = 300, p_c = 0,9, p_m = 1,0, k = 5, elite 2). Os valores de
+Arias-Osorio e Mora-Esquivel (2020), testados como alternativa, são
+reproduzidos por `--populacao 50 --geracoes 40 --pc 1.0 --torneio 2` com
+`--pm 1.0 --pgene 0.1` (mutação por gene) ou `--pm 0.1` (por indivíduo).
 
 ## Saída: uma pasta por execução
 
@@ -91,6 +104,17 @@ primeira), `efeitos.csv` (efeito de cada valor de parâmetro) e `resumo.md`. O
 padrão é a grade P ∈ {60, 120, 240}, p_m ∈ {0,2; 0,5; 1,0}, p_c ∈ {0,7; 0,9} e
 k ∈ {2, 3, 5}, com 36 000 avaliações (G = 36 000 / P) e sementes 5000 a 5009.
 
+## Alocação original
+
+A instância guarda a grade que a coordenação usou no semestre: o horário é a
+opção `<time>` seguida do comentário `alocação original`, e a sala é a
+`<room>` de penalidade zero. `avaliar_original.py` reconstrói essa grade,
+verifica se cada par (horário, sala) está no domínio da aula e a avalia pela
+mesma função objetivo das soluções do AG. Grava em
+`<instancia>_original_versao_N/`: `solucao.xml`, as duas grades em HTML,
+`avaliacao.json` e `resumo.md`, com H e S decompostos, as restrições por tipo
+e a carga e a jornada de cada coorte.
+
 Para redesenhar a grade de uma solução já existente:
 
 ```bash
@@ -108,6 +132,7 @@ python visualizar.py ../dados/2026_1/instancia_2026_1.xml \
 | `--geracoes` | 300 | número de gerações |
 | `--pc` | 0,9 | probabilidade de cruzamento por par |
 | `--pm` | 1,0 | probabilidade de aplicar mutação ao indivíduo |
+| `--pgene` | 1/n | probabilidade de mutação de cada gene do indivíduo mutado |
 | `--torneio` | 5 | tamanho do torneio |
 | `--elite` | 2 | indivíduos preservados por geração |
 | `--semente` | 42 | semente do gerador (reprodutibilidade) |
@@ -150,7 +175,8 @@ restrição suave.
 
 ## Estado verificado
 
-* 55/55 testes passam;
+* 58/58 testes passam;
+* alocação original: viável nas duas instâncias, S = 3240 (2026/1) e 3654 (v2);
 * instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 131429;
 * instância 2026/1 v2: 2 024 opções de horário penalizadas, M = 132605;
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.

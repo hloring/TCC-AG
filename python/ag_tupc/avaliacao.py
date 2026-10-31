@@ -176,7 +176,15 @@ class Avaliador:
 
     # --------------------------------------------------------------- custo
     def custo(self, ind) -> Custo:
-        at = self.decodificar(ind)
+        return self.custo_de_alelos(self.decodificar(ind))
+
+    def custo_de_alelos(self, at: list[Alelo]) -> Custo:
+        """Custo de uma atribuição já decodificada, uma por aula.
+
+        Separado de `custo` para avaliar grades que não vêm do AG, como a
+        alocação original da coordenação, cujos pares (horário, sala) não
+        precisam pertencer ao domínio podado.
+        """
         c = Custo()
         c.conflitos_sala = self.conflitos_de_sala(at)
         for r, ids in self.rigidas:
@@ -191,6 +199,32 @@ class Avaliador:
         c.penal_tempo = sum(a.penal_tempo for a in at)
         c.penal_sala = sum(a.penal_sala for a in at)
         return c
+
+    def violacoes_por_tipo(self, at: list[Alelo]) -> dict[tuple[str, bool], dict]:
+        """Violações e penalidade por (tipo, rígida) de restrição de distribuição.
+
+        Inclui as suaves de penalidade zero (por exemplo `MaxBreaks`), que não
+        entram em `custo`, para que o relatório mostre também quantas vezes
+        elas seriam violadas. `penalidade` é a soma de `pen · v`, sem o peso
+        `w_d`, como em `Custo.penal_distribuicao`.
+        """
+        idx = {aid: i for i, aid in enumerate(self.inst.ordem_aulas)}
+        tabela: dict[tuple[str, bool], dict] = {}
+        for r in self.inst.restricoes:
+            ids = [idx[a] for a in r.aulas if a in idx]
+            v = violacoes(r, [at[i] for i in ids], self.inst)
+            p = 0 if r.rigida else r.penalidade * v
+            if p and divide_por_semanas(r.tipo):
+                p //= max(1, self.inst.nr_semanas)
+            linha = tabela.setdefault(
+                (r.tipo, r.rigida),
+                {"restricoes": 0, "violadas": 0, "violacoes": 0, "penalidade": 0},
+            )
+            linha["restricoes"] += 1
+            linha["violadas"] += 1 if v else 0
+            linha["violacoes"] += v
+            linha["penalidade"] += p
+        return tabela
 
     def suave_ponderada(self, c: Custo) -> float:
         """S(x): penalidades suaves multiplicadas pelos pesos de <optimization>."""

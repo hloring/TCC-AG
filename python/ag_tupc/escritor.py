@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from xml.dom import minidom
 
 from .avaliacao import Avaliador
+from .dominios import Alelo
 from .modelo import Instancia, mascara_para_bits
 
 
@@ -19,7 +20,22 @@ def montar_solucao(
     instituicao: str = "CEFET-MG",
     pais: str = "BR",
 ) -> ET.Element:
-    at = av.decodificar(individuo)
+    return montar_solucao_de_alelos(
+        inst, av.decodificar(individuo), tempo_execucao, tecnica, autor,
+        instituicao, pais,
+    )
+
+
+def montar_solucao_de_alelos(
+    inst: Instancia,
+    at: list[Alelo],
+    tempo_execucao: float,
+    tecnica: str,
+    autor: str = "",
+    instituicao: str = "CEFET-MG",
+    pais: str = "BR",
+) -> ET.Element:
+    """Mesma escrita de `montar_solucao`, a partir de uma atribuição pronta."""
     raiz = ET.Element(
         "solution",
         {
