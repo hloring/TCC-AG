@@ -150,7 +150,7 @@ checa(v("SameAttendees", (), [x, y]) == 1, "lacuna 2 < deslocamento 4 -> viola")
 checa(v("SameAttendees", (), [x, z]) == 0, "lacuna 4 >= deslocamento 4 -> ok")
 
 print("== leitor + domínios + avaliação ==")
-inst = ler_instancia("../dados/2026_1/instancia_2026_1_v2.xml")
+inst = ler_instancia("../dados/2026_1/instancia_2026_1.xml")
 dom = construir_dominios(inst)
 checa(inst.n_aulas == 93, f"93 aulas lidas (obtido {inst.n_aulas})")
 checa(all(len(d) > 0 for d in dom), "nenhum domínio vazio")
@@ -176,7 +176,7 @@ checa(
 print("== alocação original ==")
 from ag_tupc.original import extrair_alocacao_original  # noqa: E402
 
-orig = extrair_alocacao_original("../dados/2026_1/instancia_2026_1_v2.xml", inst)
+orig = extrair_alocacao_original("../dados/2026_1/instancia_2026_1.xml", inst)
 checa(
     len(orig) == 93 and all(a.sala for a in orig),
     f"alocação original: um horário e uma sala para cada aula ({len(orig)} aulas)",

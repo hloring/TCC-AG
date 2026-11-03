@@ -31,9 +31,10 @@ python/
   visualizar.py     CLI avulsa da grade horária
 
 dados/
-  ajustar_instancia_2026_1.py  deriva a v2 da instância 2026/1
-  2026_1/instancia_2026_1.xml     instância real do semestre 2026/1
-  2026_1/instancia_2026_1_v2.xml  a mesma, com preferência de turno por turma
+  ajustar_instancia_2026_1.py     gera a instância a partir do levantamento
+  2026_1/levantamento_2026_1.xml  levantamento da grade do semestre 2026/1
+  2026_1/instancia_2026_1.xml     instância 2026/1: o levantamento com a
+                                  preferência de turno e os pesos da ITC
 ```
 
 ## Uso
@@ -44,14 +45,14 @@ cd python
 
 python testes.py                        # validação
 
-python avaliar_original.py ../dados/2026_1/instancia_2026_1_v2.xml \
-    --resultados ../resultados          # a grade da coordenação no modelo
+python avaliar_original.py ../dados/2026_1/instancia_2026_1.xml \
+    --resultados ../resultados          # a grade manual no modelo
 
 python -m ag_tupc.main ../dados/2026_1/instancia_2026_1.xml \
     --populacao 120 --geracoes 300 --resultados ../resultados
 
 python experimento.py ../dados/2026_1/instancia_2026_1.xml \
-    --repeticoes 30 --resultados ../resultados
+    --repeticoes 10 --resultados ../resultados
 
 python calibracao.py ../dados/2026_1/instancia_2026_1.xml \
     --resultados ../resultados
@@ -144,15 +145,16 @@ python visualizar.py ../dados/2026_1/instancia_2026_1.xml \
 além de `--repeticoes` e `--semente-inicial` (padrão 1000). Sem essas flags, o comportamento é o da ITC 2019 com M
 estimado.
 
-## Instância 2026/1 v2
+## Instância 2026/1
 
-`dados/2026_1/instancia_2026_1_v2.xml` é derivada da original por
-`dados/ajustar_instancia_2026_1.py`, com a
+`dados/2026_1/instancia_2026_1.xml` é gerada a partir de
+`dados/2026_1/levantamento_2026_1.xml`, o registro do levantamento da grade do
+semestre, por `dados/ajustar_instancia_2026_1.py`, que acrescenta a
 preferência de turno das turmas: as iniciais (EC1 a EC5) preferem a manhã, e as
 demais (EC7 a EC10), a tarde (`penalty="6"` nas opções `<time>` fora do turno;
 2 024 das 4 131 opções). Os pesos de `<optimization>` passam a `time="3"` e
-`room="1"`. As restrições de distribuição são as mesmas da original, inclusive
-`MaxBreaks`, que nas duas tem penalidade zero. Não edite a v2 à mão; altere o script e regenere:
+`room="1"`. As restrições de distribuição são as do levantamento, inclusive
+`MaxBreaks`, com penalidade zero. Não edite a instância à mão; altere o script e regenere:
 
 ```bash
 cd dados
@@ -176,7 +178,7 @@ restrição suave.
 ## Estado verificado
 
 * 58/58 testes passam;
-* alocação original: viável nas duas instâncias, S = 3240 (2026/1) e 3654 (v2);
-* instância 2026/1: 93 aulas alocáveis, espaço ≈10²⁰¹, M = 131429;
-* instância 2026/1 v2: 2 024 opções de horário penalizadas, M = 132605;
+* instância 2026/1: 93 encontros alocáveis, espaço ≈10²⁰¹, 2 024 opções de
+  horário penalizadas, M = 132605;
+* grade manual (alocação original): viável, S = 3654;
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.

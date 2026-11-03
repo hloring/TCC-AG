@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Avalia, no modelo, a grade montada pela coordenação (alocação original).
 
-    python avaliar_original.py ../dados/2026_1/instancia_2026_1_v2.xml \
+    python avaliar_original.py ../dados/2026_1/instancia_2026_1.xml \
         --resultados ../resultados
 
 A alocação original está registrada na própria instância (ver
