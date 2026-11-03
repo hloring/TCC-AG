@@ -49,17 +49,18 @@ python avaliar_original.py ../dados/2026_1/instancia_2026_1.xml \
     --resultados ../resultados          # a grade manual no modelo
 
 python -m ag_tupc.main ../dados/2026_1/instancia_2026_1.xml \
-    --populacao 120 --geracoes 300 --resultados ../resultados
+    --semente 1000 --resultados ../resultados
 
 python experimento.py ../dados/2026_1/instancia_2026_1.xml \
     --repeticoes 10 --resultados ../resultados
 
 python calibracao.py ../dados/2026_1/instancia_2026_1.xml \
-    --resultados ../resultados
+    --resultados ../resultados          # calibração na instância
 ```
 
-Sem flags, os parâmetros do AG são os da calibração descrita na monografia
-(P = 120, G = 300, p_c = 0,9, p_m = 1,0, k = 5, elite 2). Os valores de
+Sem flags, os parâmetros do AG são os da calibração descrita na monografia,
+feita na instância 2026/1 (P = 60, G = 600, p_c = 0,7, p_m = 1,0, k = 5,
+elite 2). Os valores de
 Arias-Osorio e Mora-Esquivel (2020), testados como alternativa, são
 reproduzidos por `--populacao 50 --geracoes 40 --pc 1.0 --torneio 2` com
 `--pm 1.0 --pgene 0.1` (mutação por gene) ou `--pm 0.1` (por indivíduo).
@@ -129,9 +130,9 @@ python visualizar.py ../dados/2026_1/instancia_2026_1.xml \
 |---|---|---|
 | `--resultados` | `resultados` | pasta base das execuções |
 | `--versao` | — | fixa o número da versão (padrão: próximo livre) |
-| `--populacao` | 120 | tamanho da população |
-| `--geracoes` | 300 | número de gerações |
-| `--pc` | 0,9 | probabilidade de cruzamento por par |
+| `--populacao` | 60 | tamanho da população |
+| `--geracoes` | 600 | número de gerações |
+| `--pc` | 0,7 | probabilidade de cruzamento por par |
 | `--pm` | 1,0 | probabilidade de aplicar mutação ao indivíduo |
 | `--pgene` | 1/n | probabilidade de mutação de cada gene do indivíduo mutado |
 | `--torneio` | 5 | tamanho do torneio |
