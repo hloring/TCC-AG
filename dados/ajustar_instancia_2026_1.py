@@ -17,7 +17,7 @@ Mudanças:
   turno preferido recebe `penalty=PENALIDADE_FORA_DO_TURNO`, de modo que a aula
   pode ficar fora do turno, mas a um custo.
 * **Pesos de `<optimization>`.** `time` e `room` passam ao padrão das
-  instituições da ITC 2019 (Müller, Rudová e Müllerová, 2024, Tabela 5): `room=1`,
+  instituições da ITC 2019 (Müller, Rudová e Müllerová, 2025, Tabela 5): `room=1`,
   como em todas elas, e `time=3`, a mediana. O levantamento tem `time=1` e `room=2`,
   que invertem a relação da ITC, em que o horário pesa ao menos o mesmo que a
   sala. `distribution` e `student` não mudam.
