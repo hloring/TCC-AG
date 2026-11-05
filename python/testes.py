@@ -150,7 +150,7 @@ checa(v("SameAttendees", (), [x, y]) == 1, "lacuna 2 < deslocamento 4 -> viola")
 checa(v("SameAttendees", (), [x, z]) == 0, "lacuna 4 >= deslocamento 4 -> ok")
 
 print("== leitor + domínios + avaliação ==")
-inst = ler_instancia("../dados/2026_1/instancia_2026_1_v2.xml")
+inst = ler_instancia("../dados/2026_1/instancia_2026_1.xml")
 dom = construir_dominios(inst)
 checa(inst.n_aulas == 93, f"93 aulas lidas (obtido {inst.n_aulas})")
 checa(all(len(d) > 0 for d in dom), "nenhum domínio vazio")
@@ -171,6 +171,27 @@ checa(c.total_rigidas >= 0 and c.suave >= 0, f"custo de indivíduo aleatório: {
 checa(
     av.M == 132605 and av.M > av.suave_ponderada(c),
     f"fator de dominância estimado M = {av.M:.0f} (esperado 132605)",
+)
+
+print("== alocação original ==")
+from ag_tupc.original import extrair_alocacao_original  # noqa: E402
+
+orig = extrair_alocacao_original("../dados/2026_1/instancia_2026_1.xml", inst)
+checa(
+    len(orig) == 93 and all(a.sala for a in orig),
+    f"alocação original: um horário e uma sala para cada aula ({len(orig)} aulas)",
+)
+checa(
+    all(
+        a.tempo in inst.aulas[aid].tempos
+        and any(o.sala == a.sala for o in inst.aulas[aid].salas)
+        for aid, a in zip(inst.ordem_aulas, orig)
+    ),
+    "cada par original está entre as opções declaradas da aula",
+)
+checa(
+    str(av.custo_de_alelos(av.decodificar(ind))) == str(av.custo(ind)),
+    "custo_de_alelos(decodificar(x)) coincide com custo(x)",
 )
 
 print("== cota do fator de dominância M ==")

@@ -66,6 +66,12 @@ def main(argv=None) -> int:
     p.add_argument("--geracoes", type=int, default=padrao.geracoes)
     p.add_argument("--pc", type=float, default=padrao.prob_cruzamento)
     p.add_argument("--pm", type=float, default=padrao.prob_mutacao)
+    p.add_argument(
+        "--pgene",
+        type=float,
+        default=padrao.prob_gene,
+        help="probabilidade de mutação de cada gene do filho mutado (padrão: 1/n)",
+    )
     p.add_argument("--torneio", type=int, default=padrao.torneio)
     p.add_argument("--elite", type=int, default=padrao.n_elite)
     p.add_argument("--semente-inicial", type=int, default=1000)
@@ -142,6 +148,7 @@ def _executar(a, pasta) -> int:
                 geracoes=a.geracoes,
                 prob_cruzamento=a.pc,
                 prob_mutacao=a.pm,
+                prob_gene=a.pgene,
                 torneio=a.torneio,
                 n_elite=a.elite,
                 semente=semente,
@@ -224,6 +231,7 @@ def _executar(a, pasta) -> int:
             "geracoes": a.geracoes,
             "prob_cruzamento": a.pc,
             "prob_mutacao": a.pm,
+            "prob_gene": a.pgene if a.pgene is not None else "1/n",
             "torneio": a.torneio,
             "elite": a.elite,
             "regras_viabilidade": a.deb,
@@ -313,7 +321,8 @@ def _markdown(d: dict, fs: list[float], custos: list) -> str:
         f"sementes {par['sementes'][0]}–{par['sementes'][-1]}",
         f"* **Orçamento por execução:** {par['populacao']} × {par['geracoes']} = "
         f"{par['orcamento_de_avaliacoes']} avaliações",
-        f"* **Operadores:** p_c = {par['prob_cruzamento']}, p_m = {par['prob_mutacao']}, "
+        f"* **Operadores:** p_c = {par['prob_cruzamento']}, p_m = {par['prob_mutacao']} "
+        f"(por gene: {par['prob_gene']}), "
         f"torneio k = {par['torneio']}, elite = {par['elite']}",
         f"* **Fator de dominância:** M = {d['fator_dominancia']:.0f}"
         f" ({'fixado' if par['fator_dominancia_fixo'] is not None else 'estimado'})",

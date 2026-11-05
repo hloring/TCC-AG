@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Deriva a instância 2026/1 v2 a partir da original, com preferência de turno e pesos ajustados.
+"""Gera a instância 2026/1 a partir do levantamento, com preferência de turno e pesos ajustados.
 
-O script que gerou `2026_1/instancia_2026_1.xml` não está no repositório. Em vez
-de editar o XML à mão, as mudanças do modelo são aplicadas por este script, que
-lê a instância original e grava uma nova. Assim a original fica intacta, cada
-mudança fica registrada em código e a v2 pode ser regerada a qualquer momento:
+O script que gerou `2026_1/levantamento_2026_1.xml`, o registro do levantamento
+da grade do semestre, não está no repositório. Em vez de editar o XML à mão, as
+mudanças do modelo são aplicadas por este script, que lê o levantamento e grava
+`2026_1/instancia_2026_1.xml`. Assim o levantamento fica intacto, cada mudança
+fica registrada em código e a instância pode ser regerada a qualquer momento:
 
     python3 ajustar_instancia_2026_1.py
 
@@ -16,12 +17,12 @@ Mudanças:
   turno preferido recebe `penalty=PENALIDADE_FORA_DO_TURNO`, de modo que a aula
   pode ficar fora do turno, mas a um custo.
 * **Pesos de `<optimization>`.** `time` e `room` passam ao padrão das
-  instituições da ITC 2019 (Müller, Rudová e Müllerová, 2024, Tabela 5): `room=1`,
-  como em todas elas, e `time=3`, a mediana. A original tem `time=1` e `room=2`,
+  instituições da ITC 2019 (Müller, Rudová e Müllerová, 2025, Tabela 5): `room=1`,
+  como em todas elas, e `time=3`, a mediana. O levantamento tem `time=1` e `room=2`,
   que invertem a relação da ITC, em que o horário pesa ao menos o mesmo que a
   sala. `distribution` e `student` não mudam.
 * **Restrições suaves.** Nada é alterado: `MaxDayLoad`, `MaxBreaks` e
-  `WorkDay` ficam como declarados na instância original, onde `MaxBreaks` tem
+  `WorkDay` ficam como declarados no levantamento, onde `MaxBreaks` tem
   penalidade zero.
 * **Encontros geminados.** Nada é alterado: a geminação já é garantida
   pelo domínio, porque as opções `<time>` das aulas são blocos de dois horários.
@@ -29,7 +30,7 @@ Mudanças:
   exceção fique visível a cada regeneração.
 
 A edição é feita linha a linha, e não com ElementTree, para preservar o DOCTYPE
-e os comentários explicativos da instância original.
+e os comentários explicativos do levantamento.
 """
 
 from __future__ import annotations
@@ -40,8 +41,11 @@ import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-ORIGINAL = AQUI / "2026_1" / "instancia_2026_1.xml"
-SAIDA = AQUI / "2026_1" / "instancia_2026_1_v2.xml"
+LEVANTAMENTO = AQUI / "2026_1" / "levantamento_2026_1.xml"
+SAIDA = AQUI / "2026_1" / "instancia_2026_1.xml"
+
+# nome do problema na instância gerada (o levantamento tem nome próprio)
+NOME_INSTANCIA = "cefetmg-timoteo-ec-2026-1"
 
 # pesos de <optimization> no padrão da ITC 2019: room=1 em todas as
 # instituições e time=3, a mediana
@@ -133,19 +137,19 @@ def cabecalho(preferido: dict[str, str]) -> list[str]:
     turnos = ", ".join(f"{c} {t}" for c, t in sorted(preferido.items(), key=lambda x: int(x[0][2:])))
     return [
         "<!--",
-        "  Gerada por dados/ajustar_instancia_2026_1.py a partir de instancia_2026_1.xml.",
+        "  Gerada por dados/ajustar_instancia_2026_1.py a partir de levantamento_2026_1.xml.",
         "  Não edite à mão: altere o script e regenere.",
         f"  Pesos de <optimization>: time=\"{PESO_TEMPO}\" e room=\"{PESO_SALA}\", padrão da ITC 2019.",
         f"  Preferência de horário: penalty=\"{PENALIDADE_FORA_DO_TURNO}\" nas opções <time> fora do turno",
         f"  preferido da turma ({turnos}).",
-        "  Restrições de distribuição: iguais às da instância original.",
+        "  Restrições de distribuição: iguais às do levantamento.",
         "-->",
     ]
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--entrada", type=Path, default=ORIGINAL)
+    p.add_argument("--entrada", type=Path, default=LEVANTAMENTO)
     p.add_argument("--saida", type=Path, default=SAIDA)
     a = p.parse_args(argv)
 
@@ -153,10 +157,10 @@ def main(argv=None) -> int:
     preferido = turnos_preferidos(linhas)
     novas, n_pen = ajustar(linhas, preferido)
 
-    # nome do problema e cabeçalho identificam a variante
+    # nome do problema e cabeçalho identificam a instância gerada
     for i, linha in enumerate(novas):
         if RE_PROBLEMA.search(linha):
-            novas[i] = RE_PROBLEMA.sub(lambda m: m.group(1) + m.group(2) + "-v2" + m.group(3), linha)
+            novas[i] = RE_PROBLEMA.sub(lambda m: m.group(1) + NOME_INSTANCIA + m.group(3), linha)
             novas[i:i] = cabecalho(preferido)
             break
 

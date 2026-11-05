@@ -49,6 +49,12 @@ def main(argv=None) -> int:
     p.add_argument("--geracoes", type=int, default=padrao.geracoes)
     p.add_argument("--pc", type=float, default=padrao.prob_cruzamento)
     p.add_argument("--pm", type=float, default=padrao.prob_mutacao)
+    p.add_argument(
+        "--pgene",
+        type=float,
+        default=padrao.prob_gene,
+        help="probabilidade de mutação de cada gene do filho mutado (padrão: 1/n)",
+    )
     p.add_argument("--torneio", type=int, default=padrao.torneio)
     p.add_argument("--elite", type=int, default=padrao.n_elite)
     p.add_argument("--semente", type=int, default=42)
@@ -103,6 +109,7 @@ def _executar(a, pasta) -> int:
             geracoes=a.geracoes,
             prob_cruzamento=a.pc,
             prob_mutacao=a.pm,
+            prob_gene=a.pgene,
             torneio=a.torneio,
             n_elite=a.elite,
             semente=a.semente,
@@ -150,6 +157,7 @@ def _executar(a, pasta) -> int:
             "geracoes": a.geracoes,
             "prob_cruzamento": a.pc,
             "prob_mutacao": a.pm,
+            "prob_gene": a.pgene if a.pgene is not None else "1/n",
             "torneio": a.torneio,
             "elite": a.elite,
             "semente": a.semente,
