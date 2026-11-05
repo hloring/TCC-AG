@@ -153,9 +153,14 @@ estimado.
 semestre, por `dados/ajustar_instancia_2026_1.py`, que acrescenta a
 preferência de turno das turmas: as iniciais (EC1 a EC5) preferem a manhã, e as
 demais (EC7 a EC10), a tarde (`penalty="6"` nas opções `<time>` fora do turno;
-2 024 das 4 131 opções). Os pesos de `<optimization>` passam a `time="3"` e
-`room="1"`. As restrições de distribuição são as do levantamento, inclusive
-`MaxBreaks`, com penalidade zero. Não edite a instância à mão; altere o script e regenere:
+1 772 das 4 131 opções). Os pesos de `<optimization>` passam a `time="3"` e
+`room="1"`. As disciplinas optativas, listadas em `OPTATIVAS` a partir da
+matriz curricular (TE. Prog. C em EC4, Inglês II e Tec. Prog. em EC5, DM em EC7
+e TEES. DBF em EC8), continuam na restrição `NotOverlap` forte da turma, mas
+não recebem a penalidade de turno e saem de `MaxDayLoad`, `WorkDay` e
+`MaxBreaks` da turma, que descrevem a rotina de quem cursa as obrigatórias. As
+demais restrições de distribuição são as do levantamento, inclusive `MaxBreaks`,
+com penalidade zero. Não edite a instância à mão; altere o script e regenere:
 
 ```bash
 cd dados
@@ -179,7 +184,7 @@ restrição suave.
 ## Estado verificado
 
 * 58/58 testes passam;
-* instância 2026/1: 93 encontros alocáveis, espaço ≈10²⁰¹, 2 024 opções de
-  horário penalizadas, M = 132605;
-* grade manual (alocação original): viável, S = 3654;
+* instância 2026/1: 93 encontros alocáveis, espaço ≈10²⁰¹, 1 772 opções de
+  horário penalizadas, M = 112263;
+* grade manual (alocação original): viável, S = 324 (18 encontros fora do turno);
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.

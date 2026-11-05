@@ -21,7 +21,8 @@
   Pesos de <optimization>: time="3" e room="1", padrão da ITC 2019.
   Preferência de horário: penalty="6" nas opções <time> fora do turno
   preferido da turma (EC1 manhã, EC2 manhã, EC3 manhã, EC4 manhã, EC5 manhã, EC7 tarde, EC8 tarde, EC9 tarde, EC10 tarde).
-  Restrições de distribuição: iguais às do levantamento.
+  Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem preferência de turno e fora de MaxDayLoad, WorkDay, MaxBreaks da turma.
+  Demais restrições de distribuição: iguais às do levantamento.
 -->
 <problem name="cefetmg-timoteo-ec-2026-1" nrDays="6" nrWeeks="1" slotsPerDay="288">
   <!--
@@ -2633,47 +2634,47 @@
             <room id="B40" penalty="1"/>
             <room id="B47" penalty="1"/>
             <time days="100000" start="84" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="84" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="94" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="84" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="107" length="20" weeks="1" penalty="0"/>  <!-- M3-M4 Qui · alocação original -->
             <time days="000100" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="107" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
         <subpart id="EC4::TE. Prog. C|enc2">
@@ -2683,47 +2684,47 @@
             <room id="B40" penalty="1"/>
             <room id="B47" penalty="1"/>
             <time days="100000" start="84" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="84" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="94" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="84" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="107" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="107" length="20" weeks="1" penalty="0"/>  <!-- M3-M4 Sex · alocação original -->
             <time days="000010" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
       </config>
@@ -3529,37 +3530,37 @@
             <time days="100000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="100000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="199" length="20" weeks="1" penalty="6"/>  <!-- T5-T6 Qua · alocação original -->
+            <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="199" length="20" weeks="1" penalty="0"/>  <!-- T5-T6 Qua · alocação original -->
             <time days="000100" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="107" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
       </config>
@@ -4000,51 +4001,51 @@
             <time days="100000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="100000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="84" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="94" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="84" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="94" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="179" length="20" weeks="1" penalty="6"/>  <!-- T3-T4 Qua · alocação original -->
-            <time days="001000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="179" length="20" weeks="1" penalty="0"/>  <!-- T3-T4 Qua · alocação original -->
+            <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="107" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="107" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
         <subpart id="EC5::Tec. Prog.|enc2">
@@ -4058,51 +4059,51 @@
             <time days="100000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="100000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="84" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="94" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="84" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="94" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="107" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="117" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="107" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="130" length="20" weeks="1" penalty="0"/>  <!-- M5-M6 Qui · alocação original -->
-            <time days="000100" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="84" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="94" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="107" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="117" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="130" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="156" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="166" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="179" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="189" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="199" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
       </config>
@@ -4609,76 +4610,76 @@
             <room id="B23" penalty="1"/>
             <room id="B40" penalty="1"/>
             <room id="B47" penalty="1"/>
-            <time days="100000" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="130" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="100000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="219" length="19" weeks="1" penalty="6"/>  <!-- N1-N2 Seg · alocação original -->
-            <time days="100000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="219" length="19" weeks="1" penalty="0"/>  <!-- N1-N2 Seg · alocação original -->
+            <time days="100000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="130" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="010000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="010000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="130" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="001000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="001000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="130" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000100" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000100" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="130" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000010" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000010" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="251" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
         <subpart id="EC7::DM|enc2">
@@ -4687,76 +4688,76 @@
             <room id="B23" penalty="1"/>
             <room id="B40" penalty="1"/>
             <room id="B47" penalty="1"/>
-            <time days="100000" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="130" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="100000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="100000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="100000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="130" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="010000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="010000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="130" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="219" length="19" weeks="1" penalty="6"/>  <!-- N1-N2 Qua · alocação original -->
-            <time days="001000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="219" length="19" weeks="1" penalty="0"/>  <!-- N1-N2 Qua · alocação original -->
+            <time days="001000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="130" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000100" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="251" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="84" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="94" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="107" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="117" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="130" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000100" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="251" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="84" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="94" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="107" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="117" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="130" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000010" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000010" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="251" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
       </config>
@@ -5738,46 +5739,46 @@
             <time days="100000" start="179" length="20" weeks="1" penalty="0"/>  <!-- T3-T4 Seg · alocação original -->
             <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="100000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="100000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="251" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="010000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="010000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="251" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="001000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="001000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="251" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000100" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000100" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="251" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000010" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000010" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="251" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
         <subpart id="EC8::TEES. DBF|enc2">
@@ -5791,46 +5792,46 @@
             <time days="100000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="100000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="100000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="100000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="100000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="100000" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="100000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="100000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="100000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="100000" start="251" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="010000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="010000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="010000" start="219" length="19" weeks="1" penalty="6"/>  <!-- N1-N2 Ter · alocação original -->
-            <time days="010000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="010000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="010000" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="010000" start="219" length="19" weeks="1" penalty="0"/>  <!-- N1-N2 Ter · alocação original -->
+            <time days="010000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="010000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="010000" start="251" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="156" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="166" length="23" weeks="1" penalty="0"/>
             <time days="001000" start="179" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="189" length="20" weeks="1" penalty="0"/>
             <time days="001000" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="001000" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="001000" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="001000" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="001000" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="001000" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="001000" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="001000" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="001000" start="251" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000100" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000100" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000100" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000100" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000100" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000100" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="000100" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000100" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000100" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000100" start="251" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="156" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="166" length="23" weeks="1" penalty="0"/>
             <time days="000010" start="179" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="189" length="20" weeks="1" penalty="0"/>
             <time days="000010" start="199" length="20" weeks="1" penalty="0"/>
-            <time days="000010" start="219" length="19" weeks="1" penalty="6"/>
-            <time days="000010" start="228" length="23" weeks="1" penalty="6"/>
-            <time days="000010" start="241" length="20" weeks="1" penalty="6"/>
-            <time days="000010" start="251" length="20" weeks="1" penalty="6"/>
+            <time days="000010" start="219" length="19" weeks="1" penalty="0"/>
+            <time days="000010" start="228" length="23" weeks="1" penalty="0"/>
+            <time days="000010" start="241" length="20" weeks="1" penalty="0"/>
+            <time days="000010" start="251" length="20" weeks="1" penalty="0"/>
           </class>
         </subpart>
       </config>
@@ -6783,38 +6784,26 @@
     </distribution>
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC4 G1 -->
       <class id="EC4::AOCII|U|1"/>
-      <class id="EC4::TE. Prog. C|U|1"/>
-      <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G1|1"/>
     </distribution>
     <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC4 G1 -->
       <class id="EC4::AOCII|U|1"/>
-      <class id="EC4::TE. Prog. C|U|1"/>
-      <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G1|1"/>
     </distribution>
     <distribution type="WorkDay(126)" penalty="2">   <!-- coorte: EC4 G1 -->
       <class id="EC4::AOCII|U|1"/>
-      <class id="EC4::TE. Prog. C|U|1"/>
-      <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G1|1"/>
     </distribution>
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC4 G2 -->
       <class id="EC4::AOCII|U|1"/>
-      <class id="EC4::TE. Prog. C|U|1"/>
-      <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G2|1"/>
     </distribution>
     <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC4 G2 -->
       <class id="EC4::AOCII|U|1"/>
-      <class id="EC4::TE. Prog. C|U|1"/>
-      <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G2|1"/>
     </distribution>
     <distribution type="WorkDay(126)" penalty="2">   <!-- coorte: EC4 G2 -->
       <class id="EC4::AOCII|U|1"/>
-      <class id="EC4::TE. Prog. C|U|1"/>
-      <class id="EC4::TE. Prog. C|U|2"/>
       <class id="EC4::Lab. AOCII|G2|1"/>
     </distribution>
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC5 G1 -->
@@ -6825,10 +6814,7 @@
       <class id="EC5::ESI|U|2"/>
       <class id="EC5::FE|U|1"/>
       <class id="EC5::FE|U|2"/>
-      <class id="EC5::Inglês II|U|1"/>
       <class id="EC5::SO|U|1"/>
-      <class id="EC5::Tec. Prog.|U|1"/>
-      <class id="EC5::Tec. Prog.|U|2"/>
       <class id="EC5::DS|G1|1"/>
       <class id="EC5::DS|G1|2"/>
       <class id="EC5::EF-EOFM|G1|1"/>
@@ -6844,10 +6830,7 @@
       <class id="EC5::ESI|U|2"/>
       <class id="EC5::FE|U|1"/>
       <class id="EC5::FE|U|2"/>
-      <class id="EC5::Inglês II|U|1"/>
       <class id="EC5::SO|U|1"/>
-      <class id="EC5::Tec. Prog.|U|1"/>
-      <class id="EC5::Tec. Prog.|U|2"/>
       <class id="EC5::DS|G1|1"/>
       <class id="EC5::DS|G1|2"/>
       <class id="EC5::EF-EOFM|G1|1"/>
@@ -6863,10 +6846,7 @@
       <class id="EC5::ESI|U|2"/>
       <class id="EC5::FE|U|1"/>
       <class id="EC5::FE|U|2"/>
-      <class id="EC5::Inglês II|U|1"/>
       <class id="EC5::SO|U|1"/>
-      <class id="EC5::Tec. Prog.|U|1"/>
-      <class id="EC5::Tec. Prog.|U|2"/>
       <class id="EC5::DS|G1|1"/>
       <class id="EC5::DS|G1|2"/>
       <class id="EC5::EF-EOFM|G1|1"/>
@@ -6882,10 +6862,7 @@
       <class id="EC5::ESI|U|2"/>
       <class id="EC5::FE|U|1"/>
       <class id="EC5::FE|U|2"/>
-      <class id="EC5::Inglês II|U|1"/>
       <class id="EC5::SO|U|1"/>
-      <class id="EC5::Tec. Prog.|U|1"/>
-      <class id="EC5::Tec. Prog.|U|2"/>
       <class id="EC5::DS|G2|1"/>
       <class id="EC5::DS|G2|2"/>
       <class id="EC5::EF-EOFM|G2|1"/>
@@ -6901,10 +6878,7 @@
       <class id="EC5::ESI|U|2"/>
       <class id="EC5::FE|U|1"/>
       <class id="EC5::FE|U|2"/>
-      <class id="EC5::Inglês II|U|1"/>
       <class id="EC5::SO|U|1"/>
-      <class id="EC5::Tec. Prog.|U|1"/>
-      <class id="EC5::Tec. Prog.|U|2"/>
       <class id="EC5::DS|G2|1"/>
       <class id="EC5::DS|G2|2"/>
       <class id="EC5::EF-EOFM|G2|1"/>
@@ -6920,10 +6894,7 @@
       <class id="EC5::ESI|U|2"/>
       <class id="EC5::FE|U|1"/>
       <class id="EC5::FE|U|2"/>
-      <class id="EC5::Inglês II|U|1"/>
       <class id="EC5::SO|U|1"/>
-      <class id="EC5::Tec. Prog.|U|1"/>
-      <class id="EC5::Tec. Prog.|U|2"/>
       <class id="EC5::DS|G2|1"/>
       <class id="EC5::DS|G2|2"/>
       <class id="EC5::EF-EOFM|G2|1"/>
@@ -6934,8 +6905,6 @@
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC7 G1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -6947,8 +6916,6 @@
     <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 G1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -6960,8 +6927,6 @@
     <distribution type="WorkDay(126)" penalty="2">   <!-- coorte: EC7 G1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -6973,8 +6938,6 @@
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC7 G2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -6986,8 +6949,6 @@
     <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 G2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -6999,8 +6960,6 @@
     <distribution type="WorkDay(126)" penalty="2">   <!-- coorte: EC7 G2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -7012,8 +6971,6 @@
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC7 Grupo 1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -7023,8 +6980,6 @@
     <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 Grupo 1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -7034,8 +6989,6 @@
     <distribution type="WorkDay(126)" penalty="2">   <!-- coorte: EC7 Grupo 1 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -7045,8 +6998,6 @@
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC7 Grupo 2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -7056,8 +7007,6 @@
     <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC7 Grupo 2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -7067,8 +7016,6 @@
     <distribution type="WorkDay(126)" penalty="2">   <!-- coorte: EC7 Grupo 2 -->
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
-      <class id="EC7::DM|U|1"/>
-      <class id="EC7::DM|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
@@ -7078,20 +7025,14 @@
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC8 -->
       <class id="EC8::Otimi. I|U|1"/>
       <class id="EC8::Otimi. I|U|2"/>
-      <class id="EC8::TEES. DBF|U|1"/>
-      <class id="EC8::TEES. DBF|U|2"/>
     </distribution>
     <distribution type="MaxBreaks(2,12)" penalty="0">   <!-- coorte: EC8 -->
       <class id="EC8::Otimi. I|U|1"/>
       <class id="EC8::Otimi. I|U|2"/>
-      <class id="EC8::TEES. DBF|U|1"/>
-      <class id="EC8::TEES. DBF|U|2"/>
     </distribution>
     <distribution type="WorkDay(126)" penalty="2">   <!-- coorte: EC8 -->
       <class id="EC8::Otimi. I|U|1"/>
       <class id="EC8::Otimi. I|U|2"/>
-      <class id="EC8::TEES. DBF|U|1"/>
-      <class id="EC8::TEES. DBF|U|2"/>
     </distribution>
     <distribution type="MaxDayLoad(60)" penalty="4">   <!-- coorte: EC9 -->
       <class id="EC9::MP-EC|U|1"/>

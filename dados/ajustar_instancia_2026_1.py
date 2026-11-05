@@ -21,9 +21,20 @@ Mudanças:
   como em todas elas, e `time=3`, a mediana. O levantamento tem `time=1` e `room=2`,
   que invertem a relação da ITC, em que o horário pesa ao menos o mesmo que a
   sala. `distribution` e `student` não mudam.
-* **Restrições suaves.** Nada é alterado: `MaxDayLoad`, `MaxBreaks` e
-  `WorkDay` ficam como declarados no levantamento, onde `MaxBreaks` tem
-  penalidade zero.
+* **Disciplinas optativas.** Pela matriz curricular de 2023 (Projeto Pedagógico
+  do Curso de Engenharia de Computação, Quadro 13), parte das disciplinas
+  ofertadas a uma turma é optativa: nem todo aluno da turma as cursa. Os
+  encontros delas continuam na restrição `NotOverlap` forte da turma, porque a
+  comissão não as deixa chocar com as obrigatórias, mas saem das restrições de
+  carga diária (`MaxDayLoad`), de jornada (`WorkDay`) e de intervalos
+  (`MaxBreaks`) da turma, que descrevem a rotina de quem cursa as obrigatórias,
+  e não recebem a penalidade de turno: a comissão as põe fora do turno da
+  turma justamente para não chocarem com as obrigatórias.
+  As optativas de cada turma estão em `OPTATIVAS`: TE. Prog. C (EC4),
+  Inglês II e Tec. Prog. (EC5), DM (EC7) e TEES. DBF (EC8).
+* **Demais restrições suaves.** Limites e penalidades de `MaxDayLoad`,
+  `MaxBreaks` e `WorkDay` ficam como declarados no levantamento, onde
+  `MaxBreaks` tem penalidade zero.
 * **Encontros geminados.** Nada é alterado: a geminação já é garantida
   pelo domínio, porque as opções `<time>` das aulas são blocos de dois horários.
   O script apenas lista as aulas cujas opções não são blocos, para que a
@@ -64,10 +75,27 @@ INICIO_TARDE, INICIO_NOITE = 156, 219
 # blocos de dois horários têm 19 slots ou mais (N1-N2 = 19, M2-M3 = 23)
 MIN_BLOCO = 19
 
+# disciplinas optativas ofertadas a cada turma: as que não estão entre as
+# obrigatórias do período na matriz curricular (Projeto Pedagógico do Curso,
+# Quadro 13). No 5º período, por exemplo, as obrigatórias são SO, Lab. SO, MNC,
+# CLP, AEDII, FE, EF-EOFM, DS e ESI; DM é Desenvolvimento Mobile, optativa do 7º;
+# TE. Prog. C e TEES. DBF são tópicos especiais
+OPTATIVAS = {
+    "EC4": ("TE. Prog. C",),
+    "EC5": ("Inglês II", "Tec. Prog."),
+    "EC7": ("DM",),
+    "EC8": ("TEES. DBF",),
+}
+
+# restrições da turma que descrevem a rotina de quem cursa as obrigatórias
+RESTRICOES_DE_CARGA = ("MaxDayLoad", "WorkDay", "MaxBreaks")
+
 RE_CLASSE = re.compile(r'<class id="([^"]+)"[^/]*limit=')
 RE_TEMPO = re.compile(r'<time days="\d+" start="(\d+)" length="(\d+)"[^>]*penalty="(\d+)"')
 RE_PROBLEMA = re.compile(r'(<problem name=")([^"]+)(")')
 RE_OTIMIZACAO = re.compile(r'<optimization time="\d+" room="\d+"')
+RE_DISTRIBUICAO = re.compile(r'<distribution type="([A-Za-z]+)[^"]*"[^>]*>\s*<!-- coorte: (EC\d+)')
+RE_REF_CLASSE = re.compile(r'<class id="([^"]+)"\s*/>')
 
 
 def turno(inicio: int) -> str:
@@ -126,15 +154,52 @@ def ajustar(linhas: list[str], preferido: dict[str, str]):
         if m and classe:
             if m.group(3) != "0":
                 raise ValueError(f"penalidade de tempo inesperada em {classe}: {linha.strip()}")
-            if turno(int(m.group(1))) != preferido[coorte(classe)]:
+            optativa = disciplina(classe) in OPTATIVAS.get(coorte(classe), ())
+            if not optativa and turno(int(m.group(1))) != preferido[coorte(classe)]:
                 linha = linha.replace('penalty="0"', f'penalty="{PENALIDADE_FORA_DO_TURNO}"', 1)
                 n_penalizadas += 1
         saida.append(linha)
     return saida, n_penalizadas
 
 
+def disciplina(id_classe: str) -> str:
+    """`EC5::Tec. Prog.|U|1` → `Tec. Prog.`."""
+    return id_classe.split("::", 1)[1].split("|", 1)[0]
+
+
+def separar_optativas(linhas: list[str]) -> tuple[list[str], int]:
+    """Tira os encontros de optativas das restrições de carga, jornada e intervalos da turma.
+
+    A restrição `NotOverlap` da turma não muda: o choque entre optativa e
+    obrigatória continua proibido. Falha se alguma optativa de `OPTATIVAS` não
+    for encontrada, para que um nome errado não passe em silêncio.
+    """
+    saida: list[str] = []
+    turma = None  # turma da restrição de carga aberta, se houver
+    removidas = 0
+    encontradas: set[tuple[str, str]] = set()
+    for linha in linhas:
+        m = RE_DISTRIBUICAO.search(linha)
+        if m:
+            turma = m.group(2) if m.group(1) in RESTRICOES_DE_CARGA else None
+        elif "</distribution>" in linha:
+            turma = None
+        elif turma in OPTATIVAS:
+            r = RE_REF_CLASSE.search(linha)
+            if r and disciplina(r.group(1)) in OPTATIVAS[turma]:
+                encontradas.add((turma, disciplina(r.group(1))))
+                removidas += 1
+                continue
+        saida.append(linha)
+    faltando = {(t, d) for t, ds in OPTATIVAS.items() for d in ds} - encontradas
+    if faltando:
+        raise ValueError(f"optativas não encontradas nas restrições da turma: {sorted(faltando)}")
+    return saida, removidas
+
+
 def cabecalho(preferido: dict[str, str]) -> list[str]:
     turnos = ", ".join(f"{c} {t}" for c, t in sorted(preferido.items(), key=lambda x: int(x[0][2:])))
+    optativas = ", ".join(f"{t} {d}" for t, ds in OPTATIVAS.items() for d in ds)
     return [
         "<!--",
         "  Gerada por dados/ajustar_instancia_2026_1.py a partir de levantamento_2026_1.xml.",
@@ -142,7 +207,8 @@ def cabecalho(preferido: dict[str, str]) -> list[str]:
         f"  Pesos de <optimization>: time=\"{PESO_TEMPO}\" e room=\"{PESO_SALA}\", padrão da ITC 2019.",
         f"  Preferência de horário: penalty=\"{PENALIDADE_FORA_DO_TURNO}\" nas opções <time> fora do turno",
         f"  preferido da turma ({turnos}).",
-        "  Restrições de distribuição: iguais às do levantamento.",
+        f"  Optativas ({optativas}): sem preferência de turno e fora de {', '.join(RESTRICOES_DE_CARGA)} da turma.",
+        "  Demais restrições de distribuição: iguais às do levantamento.",
         "-->",
     ]
 
@@ -156,6 +222,7 @@ def main(argv=None) -> int:
     linhas = a.entrada.read_text(encoding="utf-8").splitlines()
     preferido = turnos_preferidos(linhas)
     novas, n_pen = ajustar(linhas, preferido)
+    novas, n_opt = separar_optativas(novas)
 
     # nome do problema e cabeçalho identificam a instância gerada
     for i, linha in enumerate(novas):
@@ -168,6 +235,7 @@ def main(argv=None) -> int:
 
     print(f"turno preferido por turma: {preferido}", file=sys.stderr)
     print(f"opções <time> penalizadas: {n_pen}", file=sys.stderr)
+    print(f"encontros de optativas tirados de {RESTRICOES_DE_CARGA}: {n_opt}", file=sys.stderr)
     print(f"aulas não geminadas (opções menores que um bloco): {aulas_nao_geminadas(linhas)}", file=sys.stderr)
     print(f"gravado em {a.saida}", file=sys.stderr)
     return 0
