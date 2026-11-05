@@ -7,7 +7,7 @@ Escolhas de projeto e sua fundamentação
   torna a sequência do melhor indivíduo
   monotônica e é condição suficiente usual para convergência ao ótimo global em
   tempo infinito (Rudolph, 1994).
-* **Seleção por torneio (k = 3).** Independe da escala do valor de aptidão —
+* **Seleção por torneio (k = 5).** Independe da escala do valor de aptidão —
   propriedade necessária aqui, porque o termo `M · H(x)` produz valores de
   magnitudes muito diferentes entre indivíduos viáveis e inviáveis, o que
   degradaria a seleção proporcional (roleta). Análise comparativa de esquemas
@@ -24,7 +24,7 @@ Escolhas de projeto e sua fundamentação
   comprimento n (Mühlenbein, 1992).
 * **Parâmetros.** Os padrões de `ConfigAG` são os da calibração descrita na
   monografia, feita na instância 2026/1 (P = 60, G = 600, p_c = 0,9,
-  p_m = 1,0, k = 3, e = 2), reproduzível por `calibracao.py`.
+  p_m = 1,0, k = 5, e = 2), reproduzível por `calibracao.py`.
 * **Framework.** DEAP (Fortin et al., 2012, JMLR 13:2171–2175).
 
 Comparação entre indivíduos
@@ -71,7 +71,7 @@ class ConfigAG:
     prob_cruzamento: float = 0.9
     prob_mutacao: float = 1.0       # probabilidade de aplicar mutação ao indivíduo
     prob_gene: float | None = None  # probabilidade por gene; None => 1/n
-    torneio: int = 3
+    torneio: int = 5
     n_elite: int = 2
     semente: int | None = 42
 

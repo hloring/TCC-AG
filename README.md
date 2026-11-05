@@ -62,7 +62,7 @@ python calibracao.py ../dados/2026_1/instancia_2026_1.xml \
 ```
 
 Sem flags, os parâmetros do AG são os da calibração descrita na monografia,
-feita na instância 2026/1 (P = 60, G = 600, p_c = 0,9, p_m = 1,0, k = 3,
+feita na instância 2026/1 (P = 60, G = 600, p_c = 0,9, p_m = 1,0, k = 5,
 elite 2). Os valores de
 Arias-Osorio e Mora-Esquivel (2020), testados como alternativa, são
 reproduzidos por `--populacao 50 --geracoes 40 --pc 1.0 --torneio 2` com
