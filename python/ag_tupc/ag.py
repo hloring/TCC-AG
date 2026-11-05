@@ -23,7 +23,7 @@ Escolhas de projeto e sua fundamentação
   filho recebe em média uma alteração, a taxa recomendada para codificações de
   comprimento n (Mühlenbein, 1992).
 * **Parâmetros.** Os padrões de `ConfigAG` são os da calibração descrita na
-  monografia, feita na instância 2026/1 (P = 60, G = 600, p_c = 0,7,
+  monografia, feita na instância 2026/1 (P = 60, G = 600, p_c = 0,9,
   p_m = 1,0, k = 5, e = 2), reproduzível por `calibracao.py`.
 * **Framework.** DEAP (Fortin et al., 2012, JMLR 13:2171–2175).
 
@@ -68,7 +68,7 @@ if not hasattr(creator, "Individuo"):
 class ConfigAG:
     tamanho_populacao: int = 60
     geracoes: int = 600
-    prob_cruzamento: float = 0.7
+    prob_cruzamento: float = 0.9
     prob_mutacao: float = 1.0       # probabilidade de aplicar mutação ao indivíduo
     prob_gene: float | None = None  # probabilidade por gene; None => 1/n
     torneio: int = 5

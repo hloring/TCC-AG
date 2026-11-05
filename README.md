@@ -31,10 +31,13 @@ python/
   visualizar.py     CLI avulsa da grade horária
 
 dados/
-  ajustar_instancia_2026_1.py     gera a instância a partir do levantamento
+  ajustar_instancia.py            gera a instância de um semestre a partir do
+                                  levantamento e das regras (sem dados do curso)
   2026_1/levantamento_2026_1.xml  levantamento da grade do semestre 2026/1
-  2026_1/instancia_2026_1.xml     instância 2026/1: o levantamento com a
-                                  preferência de turno e os pesos da ITC
+                                  (professores por código, P01 a P22)
+  2026_1/regras_2026_1.json       regras do modelo no semestre: pesos, turno,
+                                  optativas e restrição de janelas
+  2026_1/instancia_2026_1.xml     instância 2026/1 gerada (não editar à mão)
 ```
 
 ## Uso
@@ -59,7 +62,7 @@ python calibracao.py ../dados/2026_1/instancia_2026_1.xml \
 ```
 
 Sem flags, os parâmetros do AG são os da calibração descrita na monografia,
-feita na instância 2026/1 (P = 60, G = 600, p_c = 0,7, p_m = 1,0, k = 5,
+feita na instância 2026/1 (P = 60, G = 600, p_c = 0,9, p_m = 1,0, k = 5,
 elite 2). Os valores de
 Arias-Osorio e Mora-Esquivel (2020), testados como alternativa, são
 reproduzidos por `--populacao 50 --geracoes 40 --pc 1.0 --torneio 2` com
@@ -148,23 +151,36 @@ estimado.
 
 ## Instância 2026/1
 
-`dados/2026_1/instancia_2026_1.xml` é gerada a partir de
-`dados/2026_1/levantamento_2026_1.xml`, o registro do levantamento da grade do
-semestre, por `dados/ajustar_instancia_2026_1.py`, que acrescenta a
-preferência de turno das turmas: as iniciais (EC1 a EC5) preferem a manhã, e as
-demais (EC7 a EC10), a tarde (`penalty="6"` nas opções `<time>` fora do turno;
-1 772 das 4 131 opções). Os pesos de `<optimization>` passam a `time="3"` e
-`room="1"`. As disciplinas optativas, listadas em `OPTATIVAS` a partir da
-matriz curricular (TE. Prog. C em EC4, Inglês II e Tec. Prog. em EC5, DM em EC7
-e TEES. DBF em EC8), continuam na restrição `NotOverlap` forte da turma, mas
-não recebem a penalidade de turno e saem de `MaxDayLoad`, `WorkDay` e
-`MaxBreaks` da turma, que descrevem a rotina de quem cursa as obrigatórias. As
-demais restrições de distribuição são as do levantamento, inclusive `MaxBreaks`,
-com penalidade zero. Não edite a instância à mão; altere o script e regenere:
+`dados/2026_1/instancia_2026_1.xml` é gerada por `dados/ajustar_instancia.py`
+a partir de dois arquivos de dados:
+
+* `dados/2026_1/levantamento_2026_1.xml`, o registro do levantamento da grade
+  publicada do semestre (encontros, opções, indisponibilidades, professores por
+  código e turmas);
+* `dados/2026_1/regras_2026_1.json`, as decisões do modelo que não vêm da grade:
+  - pesos `time="3"` e `room="1"` de `<optimization>`;
+  - preferência de turno: as turmas iniciais (EC1 a EC5) preferem a manhã, e as
+    demais (EC7 a EC10), a tarde (`penalty="6"` nas opções `<time>` fora do
+    turno; 1 772 das 4 131 opções);
+  - optativas pela matriz curricular (TE. Prog. C em EC4, Inglês II e Tec. Prog.
+    em EC5, DM em EC7 e TEES. DBF em EC8), que continuam na `NotOverlap` forte
+    da turma, mas não recebem a penalidade de turno e saem de `MaxDayLoad`,
+    `WorkDay` e `MaxBreaks` da turma;
+  - janelas: `MaxBreaks(0,12)` com `penalty="2"` em cada turma ou subturma, isto
+    é, cada intervalo de uma hora ou mais entre aulas do mesmo dia é penalizado;
+  - choques entre divisões: em EC3 (G1/G2 e T1/T2/T3) e em EC7 (G1/G2 e
+    Grupo 1/Grupo 2), uma `NotOverlap` forte para cada par de subturmas de
+    divisões diferentes, só com os encontros específicos das duas (10 ao todo).
+
+O script não contém nenhum dado do curso. Um novo semestre exige um novo
+levantamento e um novo arquivo de regras. Não edite a instância à mão; altere o
+levantamento ou as regras e regenere:
 
 ```bash
 cd dados
-python ajustar_instancia_2026_1.py
+python ajustar_instancia.py        # padrão: 2026_1
+python ajustar_instancia.py --levantamento 2026_2/levantamento_2026_2.xml \
+    --regras 2026_2/regras_2026_2.json --saida 2026_2/instancia_2026_2.xml
 ```
 
 ## Estendendo
@@ -185,6 +201,7 @@ restrição suave.
 
 * 58/58 testes passam;
 * instância 2026/1: 93 encontros alocáveis, espaço ≈10²⁰¹, 1 772 opções de
-  horário penalizadas, M = 112263;
-* grade manual (alocação original): viável, S = 324 (18 encontros fora do turno);
+  horário penalizadas, M = 114983;
+* grade manual (alocação original): viável, S = 364 (18 encontros fora do turno,
+  324, e 2 janelas, 40);
 * execuções reprodutíveis: a mesma semente produz exatamente o mesmo resultado.

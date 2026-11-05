@@ -5980,7 +5980,7 @@
          type = o tipo da restrição (NotOverlap, DifferentDays, MaxDayLoad(S), ...).
          required="true" = rígida, tem de valer; penalty="N" = suave, custa N se violada.
     -->
-    <distribution type="NotOverlap" required="true">   <!-- prof: Adilson Mendes -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P01 -->
       <!--
            <class> dentro de <distribution>: só uma REFERÊNCIA a uma class já
            declarada em <courses>, indicando que ela participa desta restrição.
@@ -5991,7 +5991,7 @@
       <class id="EC3::RCII|G1|1"/>
       <class id="EC3::RCII|G2|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Aléssio -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P02 -->
       <class id="EC10::Estágio-EC|U|1"/>
       <class id="EC5::AEDII|U|1"/>
       <class id="EC5::AEDII|U|2"/>
@@ -6001,7 +6001,7 @@
       <class id="EC7::Comp.|U|1"/>
       <class id="EC7::Comp.|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Bruno Rodrigues -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P03 -->
       <class id="EC3::AOCI|U|1"/>
       <class id="EC3::AOCI|U|2"/>
       <class id="EC3::Lab. AOCI|G1|1"/>
@@ -6013,15 +6013,15 @@
       <class id="EC5::Lab. SO|G2|1"/>
       <class id="EC5::SO|U|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Caio -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P04 -->
       <class id="EC2::GAAL|U|1"/>
       <class id="EC2::GAAL|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Daniel -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P05 -->
       <class id="EC5::EF-EOFM|G1|1"/>
       <class id="EC5::EF-EOFM|G2|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Douglas -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P06 -->
       <class id="EC7::IA I|G1|1"/>
       <class id="EC7::IA I|G2|1"/>
       <class id="EC7::IA I|G1|2"/>
@@ -6029,7 +6029,7 @@
       <class id="EC8::TEES. DBF|U|1"/>
       <class id="EC8::TEES. DBF|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Elder -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P07 -->
       <class id="EC1::Cic. E.E.|U|1"/>
       <class id="EC1::Lab. Cic. E.E.|T1|1"/>
       <class id="EC1::Lab. Cic. E.E.|T2|1"/>
@@ -6039,74 +6039,74 @@
       <class id="EC7::SE II|G1|2"/>
       <class id="EC7::SE II|G2|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Jozelmo -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P08 -->
       <class id="EC1::CFVR|U|1"/>
       <class id="EC1::CFVR|U|2"/>
       <class id="EC1::CFVR|U|3"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Leonel -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P09 -->
       <class id="EC3::FM|U|1"/>
       <class id="EC3::FM|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Lucas Pantuza -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P10 -->
       <class id="EC1::FPI|U|1"/>
       <class id="EC1::Lab. FPI|T1|1"/>
       <class id="EC1::Lab. FPI|T2|1"/>
       <class id="EC1::Lab. FPI|T3|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Luciano -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P11 -->
       <class id="EC3::Lab. POO|G1|1"/>
       <class id="EC3::Lab. POO|G2|1"/>
       <class id="EC3::POO|U|1"/>
       <class id="EC4::TE. Prog. C|U|1"/>
       <class id="EC4::TE. Prog. C|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Marcelo Balbino -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P12 -->
       <class id="EC3::BDII|U|1"/>
       <class id="EC3::Lab. BDII|G1|1"/>
       <class id="EC3::Lab. BDII|G2|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Marlene -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P13 -->
       <class id="EC10::TCCII-EP|U|1"/>
       <class id="EC7::Psic. Aplic. Org.|U|1"/>
       <class id="EC9::OE-EP|U|1"/>
       <class id="EC9::TCCI-EP|U|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Mateus Braga -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P14 -->
       <class id="EC2::IS|U|1"/>
       <class id="EC2::IS|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Maurílio -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P15 -->
       <class id="EC8::Otimi. I|U|1"/>
       <class id="EC8::Otimi. I|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Mirela -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P16 -->
       <class id="EC5::FE|U|1"/>
       <class id="EC5::FE|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Márcia Valéria -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P17 -->
       <class id="EC5::ESI|U|1"/>
       <class id="EC5::ESI|U|2"/>
       <class id="EC7::Eng. Usa.|U|1"/>
       <class id="EC7::Eng. Usa.|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Odilon -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P18 -->
       <class id="EC5::DS|G1|1"/>
       <class id="EC5::DS|G2|1"/>
       <class id="EC5::DS|G1|2"/>
       <class id="EC5::DS|G2|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Rodrigo -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P19 -->
       <class id="EC5::MNC|G1|1"/>
       <class id="EC5::MNC|G2|1"/>
       <class id="EC5::MNC|G1|2"/>
       <class id="EC5::MNC|G2|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Rutyele -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P20 -->
       <class id="EC3::CFVVI|U|1"/>
       <class id="EC3::CFVVI|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Thiago Goveia -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P21 -->
       <class id="EC7::CDI|Grupo 1|1"/>
       <class id="EC7::CDI|Grupo 2|1"/>
       <class id="EC7::CDI|Grupo 1|2"/>
@@ -6114,7 +6114,7 @@
       <class id="EC7::DM|U|1"/>
       <class id="EC7::DM|U|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- prof: Viviane Cota -->
+    <distribution type="NotOverlap" required="true">   <!-- prof: P22 -->
       <class id="EC1::IEC|U|1"/>
       <class id="EC1::MC|U|1"/>
       <class id="EC9::MP-EC|U|1"/>
