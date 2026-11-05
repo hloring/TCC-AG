@@ -167,7 +167,10 @@ a partir de dois arquivos de dados:
     da turma, mas não recebem a penalidade de turno e saem de `MaxDayLoad`,
     `WorkDay` e `MaxBreaks` da turma;
   - janelas: `MaxBreaks(0,12)` com `penalty="2"` em cada turma ou subturma, isto
-    é, cada intervalo de uma hora ou mais entre aulas do mesmo dia é penalizado.
+    é, cada intervalo de uma hora ou mais entre aulas do mesmo dia é penalizado;
+  - choques entre divisões: em EC3 (G1/G2 e T1/T2/T3) e em EC7 (G1/G2 e
+    Grupo 1/Grupo 2), uma `NotOverlap` forte para cada par de subturmas de
+    divisões diferentes, só com os encontros específicos das duas (10 ao todo).
 
 O script não contém nenhum dado do curso. Um novo semestre exige um novo
 levantamento e um novo arquivo de regras. Não edite a instância à mão; altere o
