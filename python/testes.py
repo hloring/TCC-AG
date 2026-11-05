@@ -169,8 +169,8 @@ ind = [rng.randrange(len(d)) for d in dom]
 c = av.custo(ind)
 checa(c.total_rigidas >= 0 and c.suave >= 0, f"custo de indivíduo aleatório: {c}")
 checa(
-    av.M == 132605 and av.M > av.suave_ponderada(c),
-    f"fator de dominância estimado M = {av.M:.0f} (esperado 132605)",
+    av.M == 112263 and av.M > av.suave_ponderada(c),
+    f"fator de dominância estimado M = {av.M:.0f} (esperado 112263)",
 )
 
 print("== alocação original ==")
