@@ -29,6 +29,7 @@ python/
   experimento.py    R execuções + linha de base aleatória
   calibracao.py     grade fatorial de parâmetros com orçamento fixo
   visualizar.py     CLI avulsa da grade horária
+  comparar_grades.py  grade oficial e uma solução lado a lado, por turma (TikZ)
 
 dados/
   ajustar_instancia.py            gera a instância de um semestre a partir do
@@ -93,6 +94,13 @@ resultados/
 O número de versão é o menor ainda livre. Para fixá-lo, use `--versao N` — o
 comando falha se a pasta já existir, em vez de apagar o resultado anterior.
 
+Os resumos registram o ambiente da máquina, para citar junto com os tempos:
+processador, núcleos lógicos, memória, sistema, Python e DEAP (chave `ambiente`
+dos arquivos JSON). O AG roda em um único processo, isto é, em um núcleo.
+`ag_tupc.main` grava o tempo da execução; `experimento.py`, a média, o mínimo,
+o máximo e o total das repetições; e `calibracao.py`, o tempo total e por
+execução da grade de parâmetros.
+
 O `experimento.py` grava em `<instancia>_experimento_versao_N/`, com
 `execucoes.csv` (uma linha por repetição), `convergencia.csv` (todas as
 repetições, com coluna `execucao`), `melhor_solucao.xml`, `experimento.json` e
@@ -125,6 +133,22 @@ Para redesenhar a grade de uma solução já existente:
 ```bash
 python visualizar.py ../dados/2026_1/instancia_2026_1.xml \
     ../resultados/instancia_2026_1_versao_1/solucao.xml -o grade.html
+```
+
+## Comparação com a grade oficial
+
+`comparar_grades.py` desenha, para cada turma, a semana da grade oficial e a de
+uma solução lado a lado, em TikZ (as figuras do Apêndice D da monografia), e
+imprime, por turma e no total, os encontros obrigatórios fora do turno
+preferido, os encontros fora da sala da grade oficial e as janelas das duas
+grades:
+
+```bash
+python -m ag_tupc.main ../dados/2026_1/instancia_2026_1.xml --semente 1004 \
+    --resultados ../resultados
+python comparar_grades.py ../dados/2026_1/instancia_2026_1.xml \
+    ../resultados/instancia_2026_1_versao_N/solucao.xml \
+    --rotulo "Semente 1004" -o comparacao_figuras.tex
 ```
 
 ## Parâmetros
@@ -168,9 +192,11 @@ a partir de dois arquivos de dados:
     `WorkDay` e `MaxBreaks` da turma;
   - janelas: `MaxBreaks(0,12)` com `penalty="2"` em cada turma ou subturma, isto
     é, cada intervalo de uma hora ou mais entre aulas do mesmo dia é penalizado;
-  - choques entre divisões: em EC3 (G1/G2 e T1/T2/T3) e em EC7 (G1/G2 e
-    Grupo 1/Grupo 2), uma `NotOverlap` forte para cada par de subturmas de
-    divisões diferentes, só com os encontros específicos das duas (10 ao todo).
+  - choques entre agrupamentos (`choques_entre_agrupamentos`): em EC3 (G1/G2 e
+    T1/T2/T3) e em EC7 (G1/G2 e Grupo 1/Grupo 2), a turma tem dois agrupamentos
+    de subturmas, e uma `NotOverlap` forte para cada par de subturmas de
+    agrupamentos diferentes reúne só os encontros específicos das duas (10 ao
+    todo).
 
 O script não contém nenhum dado do curso. Um novo semestre exige um novo
 levantamento e um novo arquivo de regras. Não edite a instância à mão; altere o

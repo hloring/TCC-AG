@@ -23,7 +23,7 @@
   preferido da turma (EC1 manhã, EC2 manhã, EC3 manhã, EC4 manhã, EC5 manhã, EC7 tarde, EC8 tarde, EC9 tarde, EC10 tarde).
   Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem preferência de turno e fora de MaxDayLoad, WorkDay, MaxBreaks da turma.
   Janelas: MaxBreaks(0,12) com penalty="2" em cada turma ou subturma.
-  Subturmas de divisões diferentes: NotOverlap forte entre os encontros específicos de cada par.
+  Subturmas de agrupamentos diferentes: NotOverlap forte entre os encontros específicos de cada par.
   Demais restrições de distribuição: iguais às do levantamento.
 -->
 <problem name="cefetmg-timoteo-ec-2026-1" nrDays="6" nrWeeks="1" slotsPerDay="288">
@@ -7051,50 +7051,50 @@
       <class id="EC9::OE-EP|U|1"/>
       <class id="EC9::TCCI-EP|U|1"/>
     </distribution>
-    <!-- rígidas: subturmas de divisões diferentes da mesma turma (regras_*.json) -->
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC3 G1 × T1 -->
+    <!-- rígidas: subturmas de agrupamentos diferentes da mesma turma (regras_*.json) -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC3 G1 × T1 -->
       <class id="EC3::Lab. AOCI|G1|1"/>
       <class id="EC3::Lab. BDII|G1|1"/>
       <class id="EC3::Lab. POO|G1|1"/>
       <class id="EC3::Lab. RCII|T1|1"/>
       <class id="EC3::RCII|G1|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC3 G1 × T2 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC3 G1 × T2 -->
       <class id="EC3::Lab. AOCI|G1|1"/>
       <class id="EC3::Lab. BDII|G1|1"/>
       <class id="EC3::Lab. POO|G1|1"/>
       <class id="EC3::Lab. RCII|T2|1"/>
       <class id="EC3::RCII|G1|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC3 G1 × T3 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC3 G1 × T3 -->
       <class id="EC3::Lab. AOCI|G1|1"/>
       <class id="EC3::Lab. BDII|G1|1"/>
       <class id="EC3::Lab. POO|G1|1"/>
       <class id="EC3::Lab. RCII|T3|1"/>
       <class id="EC3::RCII|G1|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC3 G2 × T1 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC3 G2 × T1 -->
       <class id="EC3::Lab. AOCI|G2|1"/>
       <class id="EC3::Lab. BDII|G2|1"/>
       <class id="EC3::Lab. POO|G2|1"/>
       <class id="EC3::Lab. RCII|T1|1"/>
       <class id="EC3::RCII|G2|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC3 G2 × T2 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC3 G2 × T2 -->
       <class id="EC3::Lab. AOCI|G2|1"/>
       <class id="EC3::Lab. BDII|G2|1"/>
       <class id="EC3::Lab. POO|G2|1"/>
       <class id="EC3::Lab. RCII|T2|1"/>
       <class id="EC3::RCII|G2|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC3 G2 × T3 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC3 G2 × T3 -->
       <class id="EC3::Lab. AOCI|G2|1"/>
       <class id="EC3::Lab. BDII|G2|1"/>
       <class id="EC3::Lab. POO|G2|1"/>
       <class id="EC3::Lab. RCII|T3|1"/>
       <class id="EC3::RCII|G2|1"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC7 G1 × Grupo 1 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC7 G1 × Grupo 1 -->
       <class id="EC7::CDI|Grupo 1|1"/>
       <class id="EC7::CDI|Grupo 1|2"/>
       <class id="EC7::IA I|G1|1"/>
@@ -7102,7 +7102,7 @@
       <class id="EC7::SE II|G1|1"/>
       <class id="EC7::SE II|G1|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC7 G1 × Grupo 2 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC7 G1 × Grupo 2 -->
       <class id="EC7::CDI|Grupo 2|1"/>
       <class id="EC7::CDI|Grupo 2|2"/>
       <class id="EC7::IA I|G1|1"/>
@@ -7110,7 +7110,7 @@
       <class id="EC7::SE II|G1|1"/>
       <class id="EC7::SE II|G1|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC7 G2 × Grupo 1 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC7 G2 × Grupo 1 -->
       <class id="EC7::CDI|Grupo 1|1"/>
       <class id="EC7::CDI|Grupo 1|2"/>
       <class id="EC7::IA I|G2|1"/>
@@ -7118,7 +7118,7 @@
       <class id="EC7::SE II|G2|1"/>
       <class id="EC7::SE II|G2|2"/>
     </distribution>
-    <distribution type="NotOverlap" required="true">   <!-- divisões: EC7 G2 × Grupo 2 -->
+    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: EC7 G2 × Grupo 2 -->
       <class id="EC7::CDI|Grupo 2|1"/>
       <class id="EC7::CDI|Grupo 2|2"/>
       <class id="EC7::IA I|G2|1"/>

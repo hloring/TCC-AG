@@ -30,7 +30,9 @@ no próprio nome do diretório.
 from __future__ import annotations
 
 import json
+import os
 import platform
+import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime
@@ -43,6 +45,138 @@ NOME_GRADE_SALAS = "grade_salas.html"
 NOME_RESUMO = "resumo.md"
 NOME_EXECUCAO = "execucao.json"
 NOME_LOG = "log.txt"
+
+
+def _saida(comando: list[str]) -> str | None:
+    try:
+        r = subprocess.run(comando, capture_output=True, text=True, check=True, timeout=5)
+        return r.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _processador() -> str:
+    """Modelo do processador, pelo meio de cada sistema; `platform` como reserva."""
+    sistema = platform.system()
+    if sistema == "Linux":
+        try:
+            with open("/proc/cpuinfo", encoding="utf-8") as f:
+                for linha in f:
+                    if linha.lower().startswith("model name"):
+                        return linha.split(":", 1)[1].strip()
+        except OSError:
+            pass
+    elif sistema == "Darwin":
+        nome = _saida(["sysctl", "-n", "machdep.cpu.brand_string"])
+        if nome:
+            return nome
+    elif sistema == "Windows":
+        try:
+            import winreg
+
+            chave = winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
+            )
+            return str(winreg.QueryValueEx(chave, "ProcessorNameString")[0]).strip()
+        except OSError:
+            pass
+    return platform.processor() or platform.machine() or "desconhecido"
+
+
+def _memoria_gib() -> float | None:
+    """Memória física total em GiB, ou None se o sistema não informar."""
+    sistema = platform.system()
+    try:
+        if sistema == "Linux":
+            with open("/proc/meminfo", encoding="utf-8") as f:
+                for linha in f:
+                    if linha.startswith("MemTotal:"):
+                        return int(linha.split()[1]) / 1024**2  # kB -> GiB
+        elif sistema == "Darwin":
+            total = _saida(["sysctl", "-n", "hw.memsize"])
+            return int(total) / 1024**3 if total else None
+        elif sistema == "Windows":
+            import ctypes
+
+            class _Estado(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            estado = _Estado()
+            estado.dwLength = ctypes.sizeof(_Estado)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(estado)):
+                return estado.ullTotalPhys / 1024**3
+    except (OSError, ValueError, AttributeError):
+        pass
+    return None
+
+
+def _versao_deap() -> str:
+    try:
+        from importlib.metadata import version
+
+        return version("deap")
+    except Exception:  # pacote ausente ou metadados indisponíveis
+        try:
+            import deap
+
+            return getattr(deap, "__version__", "desconhecida")
+        except ImportError:
+            return "não instalada"
+
+
+def descrever_ambiente() -> dict:
+    """Hardware e software da máquina, para citar junto com os tempos medidos.
+
+    Usa só a biblioteca padrão. O AG roda em um único processo, de modo que o
+    número de núcleos registra a máquina, e não o paralelismo da execução.
+    """
+    amb = {
+        "python": platform.python_version(),
+        "deap": _versao_deap(),
+        "sistema": f"{platform.system()} {platform.release()}",
+        "plataforma": platform.platform(),
+        "processador": _processador(),
+        "arquitetura": platform.machine(),
+        "nucleos_logicos": os.cpu_count(),
+        "memoria_gib": None,
+        "nucleos_usados": 1,
+    }
+    memoria = _memoria_gib()
+    if memoria is not None:
+        amb["memoria_gib"] = round(memoria, 1)
+    if platform.system() == "Linux":
+        try:
+            amb["distribuicao"] = platform.freedesktop_os_release().get("PRETTY_NAME")
+        except (OSError, AttributeError):  # sem os-release, ou Python < 3.10
+            pass
+    return amb
+
+
+def ambiente_em_texto(amb: dict) -> str:
+    """Uma linha legível com o ambiente de `descrever_ambiente`."""
+    sistema = amb.get("sistema", "")
+    if amb.get("distribuicao"):
+        sistema += f" ({amb['distribuicao']})"
+    memoria = (
+        f"{amb['memoria_gib']:.1f} GiB de RAM".replace(".", ",")
+        if amb.get("memoria_gib") is not None
+        else "RAM não informada"
+    )
+    return (
+        f"{amb.get('processador', '?')} · {amb.get('nucleos_logicos', '?')} núcleos lógicos "
+        f"(o AG usa 1) · {memoria} · {sistema} · Python {amb.get('python', '?')} · "
+        f"DEAP {amb.get('deap', '?')}"
+    )
 
 
 def rotulo_da_instancia(caminho: str | Path) -> str:
@@ -138,10 +272,7 @@ class Execucao:
             "pasta": self.pasta.name,
             "implementacao": self.implementacao,
             "data_hora": datetime.now().isoformat(timespec="seconds"),
-            "ambiente": {
-                "python": platform.python_version(),
-                "sistema": f"{platform.system()} {platform.release()}",
-            },
+            "ambiente": descrever_ambiente(),
             "parametros": self.parametros,
             "instancia_info": self.instancia_info,
             "fator_dominancia": self.fator_dominancia,
@@ -173,7 +304,7 @@ def _markdown(d: dict) -> str:
         f"* **Instância:** `{d['instancia']}`",
         f"* **Implementação:** {d['implementacao']}",
         f"* **Data e hora:** {d['data_hora']}",
-        f"* **Ambiente:** Python {d['ambiente']['python']} · {d['ambiente']['sistema']}",
+        f"* **Ambiente:** {ambiente_em_texto(d['ambiente'])}",
         f"* **Tempo de execução:** {d['segundos']} s",
         f"* **Solução viável (0 violações rígidas):** "
         f"{'sim' if d['viavel'] else 'NÃO'}",
