@@ -24,7 +24,8 @@ python/
     grade.py        grade horária em HTML
     resultados.py   pasta versionada, resumo e log de cada execução
     main.py         CLI
-  testes.py         58 casos de conformidade, da alocação original e das regras de Deb
+  testes.py         62 casos de conformidade, da alocação original, das regras de Deb
+                    e da versão em português
   avaliar_original.py  avalia no modelo a grade usada pela coordenação
   experimento.py    R execuções + linha de base aleatória
   calibracao.py     grade fatorial de parâmetros com orçamento fixo
@@ -39,6 +40,10 @@ dados/
   2026_1/regras_2026_1.json       regras do modelo no semestre: pesos, turno,
                                   optativas e restrição de janelas
   2026_1/instancia_2026_1.xml     instância 2026/1 gerada (não editar à mão)
+  traduzir_pt.py                  gera as versões em português dos XML
+  termos_pt.json                  termos do formato traduzidos para o português
+  2026_1/instancia_2026_1_pt.xml     versão em português da instância (gerada)
+  2026_1/levantamento_2026_1_pt.xml  versão em português do levantamento (gerada)
 ```
 
 ## Uso
@@ -209,6 +214,29 @@ python ajustar_instancia.py --levantamento 2026_2/levantamento_2026_2.xml \
     --regras 2026_2/regras_2026_2.json --saida 2026_2/instancia_2026_2.xml
 ```
 
+## Versão em português
+
+`dados/2026_1/instancia_2026_1_pt.xml` e `dados/2026_1/levantamento_2026_1_pt.xml`
+são a instância e o levantamento com os termos do formato traduzidos para o
+português (os da monografia, seção 5.5): `<class>` é `<encontro>`,
+`<distribution>` é `<restricao>`, `limit` é `vagas`, `NotOverlap` é
+`NaoSobrepostos`, e assim por diante. Só os nomes mudam; a estrutura e os valores
+são os da versão padrão. Os termos estão em `dados/termos_pt.json`, e as citações
+de tags, atributos e tipos nos comentários explicativos também são traduzidas.
+
+A versão padrão continua a fonte única e é a que o avaliador e o AG leem. As
+versões em português são derivadas, só para leitura, e não devem ser editadas à
+mão: depois de regerar a instância, regere-as também. Um caso de `testes.py` falha
+se estiverem desatualizadas.
+
+```bash
+cd dados
+python traduzir_pt.py              # instância e levantamento de 2026/1
+python traduzir_pt.py --verificar  # só confere se estão em dia
+python traduzir_pt.py --entrada 2026_2/instancia_2026_2.xml \
+    --saida 2026_2/instancia_2026_2_pt.xml
+```
+
 ## Estendendo
 
 **Novo tipo de restrição.** Acrescentar o predicado em `restricoes.py`
@@ -225,7 +253,7 @@ restrição suave.
 
 ## Estado verificado
 
-* 58/58 testes passam;
+* 62/62 testes passam;
 * instância 2026/1: 93 encontros alocáveis, espaço ≈10²⁰¹, 1 772 opções de
   horário penalizadas, M = 114983;
 * grade manual (alocação original): viável, S = 364 (18 encontros fora do turno,

@@ -1,0 +1,95 @@
+{
+  "_descricao": "Termos do formato da ITC 2019 traduzidos para o português (monografia, seção 5.5, Tabelas 17 e 18). traduzir_pt.py usa este arquivo para gerar as versões em português da instância e do levantamento. Só os nomes mudam: estrutura e valores são os do formato padrão, que continua a fonte única e é o que o avaliador e o AG leem.",
+  "instancia": {
+    "raiz": "problem",
+    "elementos": {
+      "problem": "problema",
+      "optimization": "otimizacao",
+      "rooms": "salas",
+      "room": "sala",
+      "unavailable": "indisponibilidade",
+      "travel": "deslocamento",
+      "courses": "disciplinas",
+      "course": "disciplina",
+      "config": "configuracao",
+      "subpart": "subparte",
+      "class": "encontro",
+      "time": "horario",
+      "distributions": "restricoes",
+      "distribution": "restricao",
+      "students": "alunos",
+      "student": "aluno"
+    },
+    "atributos": {
+      "problem": {"name": "nome", "nrDays": "nrDias", "nrWeeks": "nrSemanas", "slotsPerDay": "slotsPorDia"},
+      "optimization": {"time": "horario", "room": "sala", "distribution": "restricao", "student": "aluno"},
+      "rooms": {},
+      "room": {"id": "id", "capacity": "capacidade", "penalty": "penalidade"},
+      "unavailable": {"days": "dias", "start": "inicio", "length": "duracao", "weeks": "semanas"},
+      "travel": {"room": "sala", "value": "valor"},
+      "courses": {},
+      "course": {"id": "id"},
+      "config": {"id": "id"},
+      "subpart": {"id": "id"},
+      "class": {"id": "id", "limit": "vagas", "parent": "pai", "room": "precisaSala"},
+      "time": {"days": "dias", "start": "inicio", "length": "duracao", "weeks": "semanas", "penalty": "penalidade"},
+      "distributions": {},
+      "distribution": {"type": "tipo", "required": "forte", "penalty": "penalidade"},
+      "students": {},
+      "student": {"id": "id"}
+    }
+  },
+  "solucao": {
+    "raiz": "solution",
+    "elementos": {
+      "solution": "solucao",
+      "class": "encontro",
+      "student": "aluno"
+    },
+    "atributos": {
+      "solution": {"name": "nome", "runtime": "tempo", "cores": "nucleos", "technique": "tecnica", "author": "autor", "institution": "instituicao", "country": "pais"},
+      "class": {"id": "id", "days": "dias", "start": "inicio", "weeks": "semanas", "room": "sala"},
+      "student": {"id": "id"}
+    }
+  },
+  "tipos": {
+    "SameStart": "MesmoInicio",
+    "SameTime": "MesmoHorario",
+    "DifferentTime": "HorariosDiferentes",
+    "SameDays": "MesmosDias",
+    "DifferentDays": "DiasDiferentes",
+    "SameWeeks": "MesmasSemanas",
+    "DifferentWeeks": "SemanasDiferentes",
+    "Overlap": "Sobrepostos",
+    "NotOverlap": "NaoSobrepostos",
+    "SameRoom": "MesmaSala",
+    "DifferentRoom": "SalasDiferentes",
+    "SameAttendees": "MesmoPublico",
+    "Precedence": "Precedencia",
+    "WorkDay": "Jornada",
+    "MinGap": "IntervaloMinimo",
+    "MaxDays": "MaxDias",
+    "MaxDayLoad": "MaxCargaDiaria",
+    "MaxBreaks": "MaxIntervalos",
+    "MaxBlock": "MaxBloco"
+  },
+  "comentarios": {
+    "_descricao": "Nos comentários explicativos, as citações de tags (<room>), de atributos seguidos de = (capacity =) e de tipos (MaxDayLoad) são traduzidas pelas tabelas acima. As frases abaixo cobrem o que depende do contexto e são aplicadas antes, na ordem; palavras é aplicado por último.",
+    "frases": [
+      ["limit = vagas", "vagas = número de vagas"],
+      ["room=\"true\" = precisa de sala", "precisaSala=\"true\" = precisa de sala"],
+      ["UMA class de cada subpart", "UM encontro de cada subparte"],
+      ["subpart é um encontro semanal", "subparte corresponde a um encontro semanal"],
+      ["); as classes", "); os encontros"],
+      ["irmãs dentro dela são os grupos paralelos", "irmãos dentro dela são os grupos paralelos"],
+      ["candidatas nas classes", "candidatas nos encontros"],
+      ["várias classes entre si", "vários encontros entre si"],
+      ["conjunto de classes listado dentro", "conjunto de encontros listado dentro"],
+      ["a uma class já", "a um encontro já"],
+      ["declarada em <courses>, indicando que ela", "declarado em <courses>, indicando que ele"]
+    ],
+    "palavras": {
+      "bitstring": "cadeia de bits"
+    }
+  }
+}

@@ -251,6 +251,45 @@ checa(
     "Deb: entre inviáveis, menos violações vem antes",
 )
 
+print("== versão em português (dados/traduzir_pt.py) ==")
+import importlib.util  # noqa: E402
+import re  # noqa: E402
+import xml.etree.ElementTree as ET  # noqa: E402
+from collections import Counter  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("traduzir_pt", "../dados/traduzir_pt.py")
+traduzir_pt = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(traduzir_pt)
+termos = traduzir_pt.ler_termos()
+tradutor = traduzir_pt.Tradutor(termos)
+checa(
+    tradutor.tag('<distribution type="MaxDayLoad(60)" penalty="4">', "instancia")
+    == '<restricao tipo="MaxCargaDiaria(60)" penalidade="4">',
+    "tipo com parâmetros: MaxDayLoad(60) -> MaxCargaDiaria(60)",
+)
+try:
+    tradutor.traduzir('<problem name="x"><teacher id="P01"/></problem>')
+    sem_erro = True
+except ValueError:
+    sem_erro = False
+checa(not sem_erro, "elemento sem tradução gera erro, em vez de tradução parcial")
+checa(
+    traduzir_pt.desatualizados() == [],
+    "instância e levantamento em português em dia com a versão padrão",
+)
+mapa = termos["instancia"]["elementos"]
+ingles = re.compile(r"</?(%s)[\s/>]" % "|".join(mapa))
+mesma_estrutura = True
+for padrao, portugues in traduzir_pt.PARES_2026_1:
+    contagem_padrao = Counter(mapa[e.tag] for e in ET.parse(padrao).getroot().iter())
+    contagem_pt = Counter(e.tag for e in ET.parse(portugues).getroot().iter())
+    sem_ingles = not ingles.search(portugues.read_text(encoding="utf-8"))
+    mesma_estrutura = mesma_estrutura and contagem_padrao == contagem_pt and sem_ingles
+checa(
+    mesma_estrutura,
+    "versões em português com a mesma estrutura da padrão e sem nomes em inglês",
+)
+
 print()
 if FALHAS:
     print(f"{len(FALHAS)} FALHA(S)")
