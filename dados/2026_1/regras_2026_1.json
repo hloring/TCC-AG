@@ -43,8 +43,8 @@
     "tipo": "MaxBreaks(0,12)",
     "penalidade": 2
   },
-  "choques_entre_divisoes": {
-    "_fonte": "turmas com duas divisões em subturmas: cada aluno pertence a uma subturma de cada divisão e a correspondência entre elas não está registrada; os encontros específicos de cada par de subturmas de divisões diferentes não podem coincidir (a grade manual respeita todos os pares)",
+  "choques_entre_agrupamentos": {
+    "_fonte": "turmas com dois agrupamentos de subturmas: cada aluno pertence a uma subturma de cada agrupamento e a correspondência entre elas não está registrada; os encontros específicos de cada par de subturmas de agrupamentos diferentes não podem coincidir (a grade oficial respeita todos os pares)",
     "EC3": [
       [
         "G1",

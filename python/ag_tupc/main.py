@@ -27,6 +27,8 @@ from .resultados import (
     NOME_SOLUCAO,
     Execucao,
     Tee,
+    ambiente_em_texto,
+    descrever_ambiente,
     nova_pasta,
 )
 
@@ -120,6 +122,7 @@ def _executar(a, pasta) -> int:
     dt = time.perf_counter() - t0
 
     print(f"\nmelhor solução em {dt:.1f}s")
+    print(f"  ambiente: {ambiente_em_texto(descrever_ambiente())}")
     print(f"  {custo}")
     print(f"  viável: {'sim' if custo.total_rigidas == 0 else 'NÃO'}")
 

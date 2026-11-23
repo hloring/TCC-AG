@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import platform
 import random
 import statistics
 import time
@@ -36,7 +35,13 @@ from ag_tupc.avaliacao import Avaliador, Parametros
 from ag_tupc.dominios import construir_dominios
 from ag_tupc.escritor import montar_solucao, salvar
 from ag_tupc.leitor import ler_instancia
-from ag_tupc.resultados import NOME_LOG, Tee, nova_pasta
+from ag_tupc.resultados import (
+    NOME_LOG,
+    Tee,
+    ambiente_em_texto,
+    descrever_ambiente,
+    nova_pasta,
+)
 
 
 def linha_de_base(av: Avaliador, amostras: int, semente: int):
@@ -206,7 +211,12 @@ def _executar(a, pasta) -> int:
             f"{statistics.mean(geracoes_viavel):.1f} mín={min(geracoes_viavel)} "
             f"máx={max(geracoes_viavel)}"
         )
-    print(f"tempo médio: {statistics.mean(tempos):.1f}s")
+    print(
+        f"tempo por execução: média={statistics.mean(tempos):.1f}s "
+        f"mín={min(tempos):.1f}s máx={max(tempos):.1f}s total={sum(tempos):.1f}s"
+    )
+    ambiente = descrever_ambiente()
+    print(f"ambiente: {ambiente_em_texto(ambiente)}")
     if reducao is not None:
         print(f"redução sobre a linha de base: {reducao:.1f}%")
 
@@ -221,10 +231,7 @@ def _executar(a, pasta) -> int:
         "instancia": a.instancia,
         "pasta": pasta.name,
         "data_hora": datetime.now().isoformat(timespec="seconds"),
-        "ambiente": {
-            "python": platform.python_version(),
-            "sistema": f"{platform.system()} {platform.release()}",
-        },
+        "ambiente": ambiente,
         "parametros": {
             "repeticoes": a.repeticoes,
             "populacao": a.populacao,
@@ -295,6 +302,9 @@ def _executar(a, pasta) -> int:
         ),
         "segundos_por_execucao": {
             "media": statistics.mean(tempos),
+            "mediana": statistics.median(tempos),
+            "minimo": min(tempos),
+            "maximo": max(tempos),
             "total": sum(tempos),
         },
         "reducao_sobre_linha_de_base_pct": reducao,
@@ -316,7 +326,7 @@ def _markdown(d: dict, fs: list[float], custos: list) -> str:
         f"* **Instância:** `{d['instancia']}` "
         f"({ii['aulas']} aulas, {ii['salas']} salas, {ii['restricoes']} restrições)",
         f"* **Data e hora:** {d['data_hora']}",
-        f"* **Ambiente:** Python {d['ambiente']['python']} · {d['ambiente']['sistema']}",
+        f"* **Ambiente:** {ambiente_em_texto(d['ambiente'])}",
         f"* **Repetições:** {par['repeticoes']} execuções independentes, "
         f"sementes {par['sementes'][0]}–{par['sementes'][-1]}",
         f"* **Orçamento por execução:** {par['populacao']} × {par['geracoes']} = "
@@ -359,6 +369,10 @@ def _markdown(d: dict, fs: list[float], custos: list) -> str:
             else "| geração da 1ª solução viável | nenhuma |"
         ),
         f"| tempo médio por execução | {d['segundos_por_execucao']['media']:.1f} s |",
+        f"| tempo mínimo e máximo por execução | "
+        f"{d['segundos_por_execucao']['minimo']:.1f} s e "
+        f"{d['segundos_por_execucao']['maximo']:.1f} s |",
+        f"| tempo total das execuções | {d['segundos_por_execucao']['total']:.1f} s |",
         "",
         "## Linha de base aleatória (mesmo orçamento)",
         "",

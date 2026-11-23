@@ -28,10 +28,10 @@ Regras aplicadas (chaves do JSON):
   listadas em `restricoes_de_carga` e não recebem a penalidade de turno.
 * **`janelas`.** Tipo e penalidade das restrições `MaxBreaks` das turmas, que
   substituem as do levantamento.
-* **`choques_entre_divisoes`.** Turmas com duas divisões em subturmas (por
-  exemplo, EC3: G1/G2 e T1/T2/T3). Para cada par formado por uma subturma de
-  cada divisão, uma `NotOverlap` forte reúne só os encontros específicos das
-  duas subturmas (ids com `|<subturma>|`); os encontros comuns já estão na
+* **`choques_entre_agrupamentos`.** Turmas com dois agrupamentos de subturmas
+  (por exemplo, EC3: G1/G2 e T1/T2/T3). Para cada par formado por uma subturma
+  de cada agrupamento, uma `NotOverlap` forte reúne só os encontros específicos
+  das duas subturmas (ids com `|<subturma>|`); os encontros comuns já estão na
   `NotOverlap` de cada coorte. Nenhuma coorte nova é criada.
 * **Encontros geminados.** Nada é alterado: a geminação já é garantida pelo
   domínio. O script apenas lista as aulas com opções menores que
@@ -201,24 +201,26 @@ def ajustar_janelas(linhas: list[str], regras: dict) -> tuple[list[str], int]:
     return saida, n
 
 
-def relacionar_divisoes(linhas: list[str], regras: dict) -> tuple[list[str], int]:
-    """NotOverlap forte entre os encontros específicos de subturmas de divisões diferentes."""
-    divisoes = {k: v for k, v in regras.get("choques_entre_divisoes", {}).items() if not k.startswith("_")}
+def relacionar_agrupamentos(linhas: list[str], regras: dict) -> tuple[list[str], int]:
+    """NotOverlap forte entre os encontros específicos de subturmas de agrupamentos diferentes."""
+    agrupamentos = {
+        k: v for k, v in regras.get("choques_entre_agrupamentos", {}).items() if not k.startswith("_")
+    }
     ids = [m.group(1) for linha in linhas if (m := RE_CLASSE.search(linha))]
     novas: list[str] = []
-    for turma, (div_a, div_b) in divisoes.items():
-        for a in div_a:
-            for b in div_b:
+    for turma, (agr_a, agr_b) in agrupamentos.items():
+        for a in agr_a:
+            for b in agr_b:
                 enc = [i for i in ids if coorte(i) == turma and (f"|{a}|" in i or f"|{b}|" in i)]
                 if not any(f"|{a}|" in i for i in enc) or not any(f"|{b}|" in i for i in enc):
                     raise ValueError(f"subturma sem encontros específicos: {turma} {a} × {b}")
-                novas.append(f'    <distribution type="NotOverlap" required="true">   <!-- divisões: {turma} {a} × {b} -->')
+                novas.append(f'    <distribution type="NotOverlap" required="true">   <!-- agrupamentos: {turma} {a} × {b} -->')
                 novas += [f'      <class id="{i}"/>' for i in enc]
                 novas.append("    </distribution>")
     if not novas:
         return linhas, 0
     fim = max(k for k, linha in enumerate(linhas) if "</distributions>" in linha)
-    bloco = ["    <!-- rígidas: subturmas de divisões diferentes da mesma turma (regras_*.json) -->"] + novas
+    bloco = ["    <!-- rígidas: subturmas de agrupamentos diferentes da mesma turma (regras_*.json) -->"] + novas
     return linhas[:fim] + bloco + linhas[fim:], sum(1 for x in novas if "<distribution " in x)
 
 
@@ -235,7 +237,7 @@ def cabecalho(preferido: dict[str, str], regras: dict, nome_regras: str, nome_le
         f"  preferido da turma ({turnos}).",
         f"  Optativas ({optativas}): sem preferência de turno e fora de {', '.join(regras['restricoes_de_carga'])} da turma.",
         f"  Janelas: {j['tipo']} com penalty=\"{j['penalidade']}\" em cada turma ou subturma.",
-        "  Subturmas de divisões diferentes: NotOverlap forte entre os encontros específicos de cada par.",
+        "  Subturmas de agrupamentos diferentes: NotOverlap forte entre os encontros específicos de cada par.",
         "  Demais restrições de distribuição: iguais às do levantamento.",
         "-->",
     ]
@@ -254,7 +256,7 @@ def main(argv=None) -> int:
     novas, n_pen = ajustar(linhas, preferido, regras)
     novas, n_opt = separar_optativas(novas, regras)
     novas, n_jan = ajustar_janelas(novas, regras)
-    novas, n_div = relacionar_divisoes(novas, regras)
+    novas, n_agr = relacionar_agrupamentos(novas, regras)
 
     # nome do problema e cabeçalho identificam a instância gerada
     for i, linha in enumerate(novas):
@@ -269,7 +271,7 @@ def main(argv=None) -> int:
     print(f"opções <time> penalizadas: {n_pen}", file=sys.stderr)
     print(f"encontros de optativas tirados de {regras['restricoes_de_carga']}: {n_opt}", file=sys.stderr)
     print(f"restrições de janelas ({regras['janelas']['tipo']}): {n_jan}", file=sys.stderr)
-    print(f"restrições entre subturmas de divisões diferentes: {n_div}", file=sys.stderr)
+    print(f"restrições entre subturmas de agrupamentos diferentes: {n_agr}", file=sys.stderr)
     print(f"aulas não geminadas (opções menores que um bloco): {aulas_nao_geminadas(linhas, regras)}", file=sys.stderr)
     print(f"gravado em {a.saida}", file=sys.stderr)
     return 0

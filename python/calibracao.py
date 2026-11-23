@@ -36,7 +36,13 @@ from ag_tupc.ag import AGTimetabling, ConfigAG
 from ag_tupc.avaliacao import Avaliador
 from ag_tupc.dominios import construir_dominios
 from ag_tupc.leitor import ler_instancia
-from ag_tupc.resultados import NOME_LOG, Tee, nova_pasta
+from ag_tupc.resultados import (
+    NOME_LOG,
+    Tee,
+    ambiente_em_texto,
+    descrever_ambiente,
+    nova_pasta,
+)
 
 PARAMETROS = ("populacao", "pm", "pc", "torneio")
 
@@ -113,6 +119,7 @@ def _executar(a, pasta) -> int:
         "objetivo,total_rigidas,custo_qualidade,segundos\n"
     ]
     configs = []
+    tempos: list[float] = []
     for n, (pop, pm, pc, k) in enumerate(grade, start=1):
         geracoes = a.orcamento // pop
         fs, viaveis = [], 0
@@ -132,6 +139,7 @@ def _executar(a, pasta) -> int:
             )
             _, c = ag.executar(verboso=False)
             dt = time.perf_counter() - t0
+            tempos.append(dt)
             f = av.escalar(c)
             fs.append(f)
             viaveis += c.total_rigidas == 0
@@ -201,8 +209,10 @@ def _executar(a, pasta) -> int:
         ),
         encoding="utf-8",
     )
+    ambiente = descrever_ambiente()
     (pasta / "resumo.md").write_text(
-        _markdown(a, inst.nome, sementes, ranking, efeitos), encoding="utf-8"
+        _markdown(a, inst.nome, sementes, ranking, efeitos, tempos, ambiente),
+        encoding="utf-8",
     )
 
     melhor = ranking[0]
@@ -211,19 +221,28 @@ def _executar(a, pasta) -> int:
         f"pc={melhor['pc']} k={melhor['torneio']} "
         f"(viáveis={melhor['viaveis']}/{a.repeticoes}, mediana F={melhor['mediana']:.1f})"
     )
+    print(
+        f"tempo: {len(tempos)} execuções, total={sum(tempos) / 3600:.2f} h, "
+        f"média={statistics.mean(tempos):.1f}s por execução"
+    )
+    print(f"ambiente: {ambiente_em_texto(ambiente)}")
     print(f"ranking, efeitos e resumo gravados em {pasta}")
     return 0
 
 
-def _markdown(a, nome, sementes, ranking, efeitos) -> str:
+def _markdown(a, nome, sementes, ranking, efeitos, tempos, ambiente) -> str:
     linhas = [
         f"# Calibração — {nome}",
         "",
         f"* **Instância:** `{a.instancia}`",
+        f"* **Ambiente:** {ambiente_em_texto(ambiente)}",
         f"* **Orçamento por execução:** {a.orcamento} avaliações (G = orçamento / P)",
         f"* **Execuções por configuração:** {a.repeticoes}, "
         f"sementes {sementes[0]}–{sementes[-1]}",
         f"* **Elite:** {a.elite}",
+        f"* **Tempo:** {len(tempos)} execuções em {sum(tempos):.1f} s "
+        f"({sum(tempos) / 3600:.2f} h); média de {statistics.mean(tempos):.1f} s, "
+        f"mínimo de {min(tempos):.1f} s e máximo de {max(tempos):.1f} s por execução",
         "",
         "## Efeito de cada parâmetro",
         "",
