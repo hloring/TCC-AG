@@ -6444,11 +6444,13 @@
     </distribution>
     <!--
          suaves: qualidade da grade de cada coorte.
-         MaxDayLoad(60): no máximo 60 slots (6 horários-aula, um turno completo)
-           de aula por dia, a maior carga diária da alocação original fora de EC5.
-         WorkDay(126): jornada de até 10h30 do início da primeira aula ao fim da
-           última; separa a jornada mais longa da alocação original fora de EC5
-           (9h, 10:50 às 19:50) do dia de EC5 que vai das 07:00 às 18:15.
+         MaxDayLoad(60): no máximo 60 slots de aula por dia (cinco horas de relógio;
+           seis horários-aula em blocos sem intervalo, um turno completo), a maior
+           carga diária da alocação original, contadas só as obrigatórias.
+         WorkDay(126): jornada de até 10h30, do início da primeira aula ao fim da
+           última. É escolha de modelagem, e não vem da alocação original, cuja
+           jornada mais longa é de 66 slots (07:00 às 12:30); serve só de
+           salvaguarda contra dias do primeiro horário da manhã ao último da tarde.
          MaxBreaks(2,12): penalidade 0. Nunca é violada na alocação original nem
            nas soluções do AG; fica declarada, mas não entra no custo.
     -->
