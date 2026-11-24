@@ -27,8 +27,8 @@
   Pesos de <otimizacao>: horario="3" e sala="1".
   Preferência de horário: penalidade="6" nas opções <horario> fora do turno
   preferido da turma (EC1 manhã, EC2 manhã, EC3 manhã, EC4 manhã, EC5 manhã, EC7 tarde, EC8 tarde, EC9 tarde, EC10 tarde).
-  Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem preferência de turno e fora de MaxCargaDiaria, Jornada, MaxIntervalos da turma.
-  Janelas: MaxIntervalos(0,12) com penalidade="2" em cada turma ou subturma.
+  Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem preferência de turno e fora de MaxCargaDiaria, Jornada, MaxJanelas da turma.
+  Janelas: MaxJanelas(0,12) com penalidade="2" em cada turma ou subturma.
   Subturmas de agrupamentos diferentes: NaoSobrepostos forte entre os encontros específicos de cada par.
   Demais restrições de distribuição: iguais às do levantamento.
 -->
@@ -6468,7 +6468,7 @@
            última. É escolha de modelagem, e não vem da alocação original, cuja
            jornada mais longa é de 66 slots (07:00 às 12:30); serve só de
            salvaguarda contra dias do primeiro horário da manhã ao último da tarde.
-         MaxIntervalos(0,12): penalidade 2 por janela de uma hora ou mais
+         MaxJanelas(0,12): penalidade 2 por janela de uma hora ou mais
            entre aulas do mesmo dia (definida em regras_*.json).
     -->
     <restricao tipo="MaxCargaDiaria(60)" penalidade="4">   <!-- coorte: EC1 T1 -->
@@ -6483,7 +6483,7 @@
       <encontro id="EC1::Lab. Cic. E.E.|T1|1"/>
       <encontro id="EC1::Lab. FPI|T1|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC1 T1 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC1 T1 -->
       <encontro id="EC1::CFVR|U|1"/>
       <encontro id="EC1::CFVR|U|2"/>
       <encontro id="EC1::CFVR|U|3"/>
@@ -6519,7 +6519,7 @@
       <encontro id="EC1::Lab. Cic. E.E.|T2|1"/>
       <encontro id="EC1::Lab. FPI|T2|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC1 T2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC1 T2 -->
       <encontro id="EC1::CFVR|U|1"/>
       <encontro id="EC1::CFVR|U|2"/>
       <encontro id="EC1::CFVR|U|3"/>
@@ -6555,7 +6555,7 @@
       <encontro id="EC1::Lab. Cic. E.E.|T3|1"/>
       <encontro id="EC1::Lab. FPI|T3|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC1 T3 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC1 T3 -->
       <encontro id="EC1::CFVR|U|1"/>
       <encontro id="EC1::CFVR|U|2"/>
       <encontro id="EC1::CFVR|U|3"/>
@@ -6583,7 +6583,7 @@
       <encontro id="EC10::Estágio-EC|U|1"/>
       <encontro id="EC10::TCCII-EP|U|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC10 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC10 -->
       <encontro id="EC10::Estágio-EC|U|1"/>
       <encontro id="EC10::TCCII-EP|U|1"/>
     </restricao>
@@ -6597,7 +6597,7 @@
       <encontro id="EC2::IS|U|1"/>
       <encontro id="EC2::IS|U|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC2 -->
       <encontro id="EC2::GAAL|U|1"/>
       <encontro id="EC2::GAAL|U|2"/>
       <encontro id="EC2::IS|U|1"/>
@@ -6623,7 +6623,7 @@
       <encontro id="EC3::Lab. POO|G1|1"/>
       <encontro id="EC3::RCII|G1|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC3 G1 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC3 G1 -->
       <encontro id="EC3::AOCI|U|1"/>
       <encontro id="EC3::AOCI|U|2"/>
       <encontro id="EC3::BDII|U|1"/>
@@ -6665,7 +6665,7 @@
       <encontro id="EC3::Lab. POO|G2|1"/>
       <encontro id="EC3::RCII|G2|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC3 G2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC3 G2 -->
       <encontro id="EC3::AOCI|U|1"/>
       <encontro id="EC3::AOCI|U|2"/>
       <encontro id="EC3::BDII|U|1"/>
@@ -6704,7 +6704,7 @@
       <encontro id="EC3::POO|U|1"/>
       <encontro id="EC3::Lab. RCII|T1|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC3 T1 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC3 T1 -->
       <encontro id="EC3::AOCI|U|1"/>
       <encontro id="EC3::AOCI|U|2"/>
       <encontro id="EC3::BDII|U|1"/>
@@ -6737,7 +6737,7 @@
       <encontro id="EC3::POO|U|1"/>
       <encontro id="EC3::Lab. RCII|T2|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC3 T2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC3 T2 -->
       <encontro id="EC3::AOCI|U|1"/>
       <encontro id="EC3::AOCI|U|2"/>
       <encontro id="EC3::BDII|U|1"/>
@@ -6770,7 +6770,7 @@
       <encontro id="EC3::POO|U|1"/>
       <encontro id="EC3::Lab. RCII|T3|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC3 T3 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC3 T3 -->
       <encontro id="EC3::AOCI|U|1"/>
       <encontro id="EC3::AOCI|U|2"/>
       <encontro id="EC3::BDII|U|1"/>
@@ -6796,7 +6796,7 @@
       <encontro id="EC4::AOCII|U|1"/>
       <encontro id="EC4::Lab. AOCII|G1|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC4 G1 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC4 G1 -->
       <encontro id="EC4::AOCII|U|1"/>
       <encontro id="EC4::Lab. AOCII|G1|1"/>
     </restricao>
@@ -6808,7 +6808,7 @@
       <encontro id="EC4::AOCII|U|1"/>
       <encontro id="EC4::Lab. AOCII|G2|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC4 G2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC4 G2 -->
       <encontro id="EC4::AOCII|U|1"/>
       <encontro id="EC4::Lab. AOCII|G2|1"/>
     </restricao>
@@ -6832,7 +6832,7 @@
       <encontro id="EC5::MNC|G1|1"/>
       <encontro id="EC5::MNC|G1|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC5 G1 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC5 G1 -->
       <encontro id="EC5::AEDII|U|1"/>
       <encontro id="EC5::AEDII|U|2"/>
       <encontro id="EC5::CLP|U|1"/>
@@ -6880,7 +6880,7 @@
       <encontro id="EC5::MNC|G2|1"/>
       <encontro id="EC5::MNC|G2|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC5 G2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC5 G2 -->
       <encontro id="EC5::AEDII|U|1"/>
       <encontro id="EC5::AEDII|U|2"/>
       <encontro id="EC5::CLP|U|1"/>
@@ -6923,7 +6923,7 @@
       <encontro id="EC7::SE II|G1|1"/>
       <encontro id="EC7::SE II|G1|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC7 G1 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC7 G1 -->
       <encontro id="EC7::Comp.|U|1"/>
       <encontro id="EC7::Comp.|U|2"/>
       <encontro id="EC7::Eng. Usa.|U|1"/>
@@ -6956,7 +6956,7 @@
       <encontro id="EC7::SE II|G2|1"/>
       <encontro id="EC7::SE II|G2|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC7 G2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC7 G2 -->
       <encontro id="EC7::Comp.|U|1"/>
       <encontro id="EC7::Comp.|U|2"/>
       <encontro id="EC7::Eng. Usa.|U|1"/>
@@ -6987,7 +6987,7 @@
       <encontro id="EC7::CDI|Grupo 1|1"/>
       <encontro id="EC7::CDI|Grupo 1|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC7 Grupo 1 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC7 Grupo 1 -->
       <encontro id="EC7::Comp.|U|1"/>
       <encontro id="EC7::Comp.|U|2"/>
       <encontro id="EC7::Eng. Usa.|U|1"/>
@@ -7014,7 +7014,7 @@
       <encontro id="EC7::CDI|Grupo 2|1"/>
       <encontro id="EC7::CDI|Grupo 2|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC7 Grupo 2 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC7 Grupo 2 -->
       <encontro id="EC7::Comp.|U|1"/>
       <encontro id="EC7::Comp.|U|2"/>
       <encontro id="EC7::Eng. Usa.|U|1"/>
@@ -7036,7 +7036,7 @@
       <encontro id="EC8::Otimi. I|U|1"/>
       <encontro id="EC8::Otimi. I|U|2"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC8 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC8 -->
       <encontro id="EC8::Otimi. I|U|1"/>
       <encontro id="EC8::Otimi. I|U|2"/>
     </restricao>
@@ -7049,7 +7049,7 @@
       <encontro id="EC9::OE-EP|U|1"/>
       <encontro id="EC9::TCCI-EP|U|1"/>
     </restricao>
-    <restricao tipo="MaxIntervalos(0,12)" penalidade="2">   <!-- coorte: EC9 -->
+    <restricao tipo="MaxJanelas(0,12)" penalidade="2">   <!-- coorte: EC9 -->
       <encontro id="EC9::MP-EC|U|1"/>
       <encontro id="EC9::OE-EP|U|1"/>
       <encontro id="EC9::TCCI-EP|U|1"/>
