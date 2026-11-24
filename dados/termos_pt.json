@@ -70,7 +70,7 @@
     "MinGap": "IntervaloMinimo",
     "MaxDays": "MaxDias",
     "MaxDayLoad": "MaxCargaDiaria",
-    "MaxBreaks": "MaxIntervalos",
+    "MaxBreaks": "MaxJanelas",
     "MaxBlock": "MaxBloco"
   },
   "comentarios": {
