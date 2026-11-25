@@ -143,7 +143,10 @@ TIPOS_SUPORTADOS = set(_BINARIOS) | _AGREGADOS
 
 
 def _blocos(intervalos: list[tuple[int, int]], S: int) -> list[tuple[int, int]]:
-    """MergeBlocks: funde intervalos separados por no máximo S slots."""
+    """MergeBlocks: funde intervalos sobrepostos ou separados por menos de S slots.
+
+    É a fórmula do artigo (seção 3.5), com desigualdade estrita.
+    """
     if not intervalos:
         return []
     intervalos = sorted(intervalos)

@@ -23,9 +23,9 @@ onde:
     parâmetro são as regras de viabilidade de Deb (2000), implementadas aqui
     como modo opcional de comparação.
 
-S(x) é a função objetivo da ITC 2019 sem o termo de alunos. As lacunas entre
-aulas só seriam penalizadas por restrições `MaxBreaks`; na instância 2026/1 elas
-têm penalidade zero e, por isso, ficam fora de `suaves` e de M.
+S(x) é a função objetivo da ITC 2019 sem o termo de alunos. As janelas
+são penalizadas pelas restrições `MaxBreaks`, que na instância 2026/1 têm
+penalidade 2 e, por isso, entram em `suaves` e em M.
 
 Restrições **unárias** (tempo/sala permitidos, sala disponível) não aparecem em
 F: elas foram eliminadas por restrição de domínio em `dominios.py`.
@@ -203,8 +203,8 @@ class Avaliador:
     def violacoes_por_tipo(self, at: list[Alelo]) -> dict[tuple[str, bool], dict]:
         """Violações e penalidade por (tipo, rígida) de restrição de distribuição.
 
-        Inclui as suaves de penalidade zero (por exemplo `MaxBreaks`), que não
-        entram em `custo`, para que o relatório mostre também quantas vezes
+        Inclui as suaves de penalidade zero, se houver, que não entram em
+        `custo`, para que o relatório mostre também quantas vezes
         elas seriam violadas. `penalidade` é a soma de `pen · v`, sem o peso
         `w_d`, como em `Custo.penal_distribuicao`.
         """

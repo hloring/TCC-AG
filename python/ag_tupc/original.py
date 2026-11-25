@@ -10,9 +10,9 @@ semestre:
 A ITC 2019 não tem elemento para "a solução praticada", e o comentário não
 altera a semântica da instância. Este módulo reconstrói essa grade como uma
 atribuição completa, uma por aula, para que ela seja avaliada pela mesma função
-objetivo das soluções do AG. É a validação do modelo: se a grade montada à mão
-for viável no modelo e o seu custo de qualidade for explicável critério a
-critério, o modelo representa a prática do curso.
+objetivo das soluções do AG. Isso verifica a transcrição do levantamento e a
+implementação do avaliador, e não valida o modelo: a viabilidade da grade oficial
+é garantida pela construção da instância a partir dela.
 
 A atribuição não passa pelo domínio podado (`dominios.py`), de propósito: se o
 par (horário, sala) original estiver fora do domínio, por exemplo porque a sala

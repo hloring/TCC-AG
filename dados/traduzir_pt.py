@@ -10,8 +10,8 @@
 A tradução vai em um só sentido, da versão padrão para o português, e muda só
 nomes: tags, atributos e tipos de restrição, pelos termos de `termos_pt.json`
 (os da monografia, seção 5.5). Estrutura, valores e formatação não mudam. A
-versão padrão continua a fonte única e é a que o avaliador e o AG leem; a versão
-em português é um arquivo derivado, para leitura, e não deve ser editada à mão.
+versão padrão continua a entrada única do avaliador e do AG; a versão em português
+é um arquivo derivado, para leitura, e não deve ser editada à mão.
 
 Nos comentários explicativos, as citações de tags (`<room>`), de atributos
 seguidos de `=` (`capacity =`) e de tipos (`MaxDayLoad`) também são traduzidas,
@@ -59,8 +59,8 @@ def cabecalho(origem: str) -> str:
         "  e tipos de restrição estão traduzidos pelos termos de dados/termos_pt.json;\n"
         "  a estrutura e os valores são os da versão padrão.\n"
         f"  Gerada por dados/traduzir_pt.py a partir de {origem}.\n"
-        "  Não edite à mão: a fonte única é a versão padrão, que é a que o avaliador e\n"
-        "  o AG leem; altere-a e regenere esta. Sem DOCTYPE, porque o DTD da ITC 2019\n"
+        "  Não edite à mão: a versão padrão é a entrada única do avaliador e do AG;\n"
+        "  altere-a e regenere esta. Sem DOCTYPE, porque o DTD da ITC 2019\n"
         "  descreve os nomes em inglês.\n"
         "-->"
     )
