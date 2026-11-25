@@ -1,5 +1,5 @@
 {
-  "_descricao": "Termos do formato da ITC 2019 traduzidos para o português (monografia, seção 5.5, Tabelas 17 e 18). traduzir_pt.py usa este arquivo para gerar as versões em português da instância e do levantamento. Só os nomes mudam: estrutura e valores são os do formato padrão, que continua a fonte única e é o que o avaliador e o AG leem.",
+  "_descricao": "Termos do formato da ITC 2019 traduzidos para o português (monografia, seção 5.5, Tabelas 17 e 18). traduzir_pt.py usa este arquivo para gerar as versões em português da instância e do levantamento. Só os nomes mudam: estrutura e valores são os do formato padrão, que continua a entrada única do avaliador e do AG.",
   "instancia": {
     "raiz": "problem",
     "elementos": {

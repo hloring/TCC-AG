@@ -145,7 +145,7 @@ python visualizar.py ../dados/2026_1/instancia_2026_1.xml \
 `comparar_grades.py` desenha, para cada turma, a semana da grade oficial e a de
 uma solução lado a lado, em TikZ (as figuras do Apêndice D da monografia), e
 imprime, por turma e no total, os encontros obrigatórios fora do turno
-preferido, os encontros fora da sala da grade oficial e as janelas das duas
+designado, os encontros fora da sala da grade oficial e as janelas das duas
 grades:
 
 ```bash
@@ -186,11 +186,12 @@ a partir de dois arquivos de dados:
 * `dados/2026_1/levantamento_2026_1.xml`, o registro do levantamento da grade
   publicada do semestre (encontros, opções, indisponibilidades, professores por
   código e turmas);
-* `dados/2026_1/regras_2026_1.json`, as decisões do modelo que não vêm da grade:
+* `dados/2026_1/regras_2026_1.json`, os parâmetros das restrições que não vêm da
+  grade:
   - pesos `time="3"` e `room="1"` de `<optimization>`;
-  - preferência de turno: as turmas iniciais (EC1 a EC5) preferem a manhã, e as
-    demais (EC7 a EC10), a tarde (`penalty="6"` nas opções `<time>` fora do
-    turno; 1 772 das 4 131 opções);
+  - critério de turno: o turno designado das turmas iniciais (EC1 a EC5) é a
+    manhã, e o das demais (EC7 a EC10), a tarde (`penalty="6"` nas opções
+    `<time>` fora do turno; 1 772 das 4 131 opções);
   - optativas pela matriz curricular (TE. Prog. C em EC4, Inglês II e Tec. Prog.
     em EC5, DM em EC7 e TEES. DBF em EC8), que continuam na `NotOverlap` forte
     da turma, mas não recebem a penalidade de turno e saem de `MaxDayLoad`,
@@ -224,9 +225,9 @@ português (os da monografia, seção 5.5): `<class>` é `<encontro>`,
 são os da versão padrão. Os termos estão em `dados/termos_pt.json`, e as citações
 de tags, atributos e tipos nos comentários explicativos também são traduzidas.
 
-A versão padrão continua a fonte única e é a que o avaliador e o AG leem. As
-versões em português são derivadas, só para leitura, e não devem ser editadas à
-mão: depois de regerar a instância, regere-as também. Um caso de `testes.py` falha
+A versão padrão continua a entrada única do avaliador e do AG. As versões em
+português são derivadas, só para leitura, e não devem ser editadas à mão:
+depois de regerar a instância, regere-as também. Um caso de `testes.py` falha
 se estiverem desatualizadas.
 
 ```bash

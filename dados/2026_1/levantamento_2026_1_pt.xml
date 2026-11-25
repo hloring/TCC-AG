@@ -4,8 +4,8 @@
   e tipos de restrição estão traduzidos pelos termos de dados/termos_pt.json;
   a estrutura e os valores são os da versão padrão.
   Gerada por dados/traduzir_pt.py a partir de levantamento_2026_1.xml.
-  Não edite à mão: a fonte única é a versão padrão, que é a que o avaliador e
-  o AG leem; altere-a e regenere esta. Sem DOCTYPE, porque o DTD da ITC 2019
+  Não edite à mão: a versão padrão é a entrada única do avaliador e do AG;
+  altere-a e regenere esta. Sem DOCTYPE, porque o DTD da ITC 2019
   descreve os nomes em inglês.
 -->
 <!--

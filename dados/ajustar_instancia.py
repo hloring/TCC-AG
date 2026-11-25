@@ -8,9 +8,9 @@
 O levantamento (`<semestre>/levantamento_<semestre>.xml`) registra o que vem da
 grade publicada: encontros, opções de horário e de sala, indisponibilidades,
 professores (por código) e turmas. O arquivo de regras
-(`<semestre>/regras_<semestre>.json`) registra as decisões do modelo que não
-vêm da grade. Este script não contém nenhum dado do curso: lê os dois arquivos
-e grava a instância, que é a fonte única para o avaliador e para o AG. Um novo
+(`<semestre>/regras_<semestre>.json`) registra os parâmetros das restrições
+que não vêm da grade. Este script não contém nenhum dado do curso: lê os dois
+arquivos e grava a instância, que é a entrada única do avaliador e do AG. Um novo
 semestre exige um novo levantamento e um novo arquivo de regras, e não uma
 mudança de código.
 
@@ -18,9 +18,9 @@ Regras aplicadas (chaves do JSON):
 
 * **`pesos`.** Pesos `time` e `room` de `<optimization>`. `distribution` e
   `student` ficam como no levantamento.
-* **`turno`.** As turmas até o período `ultimo_periodo_manha` preferem a manhã, e
-  as demais, a tarde. A turma é o prefixo do id da classe (`EC3::...` → `EC3`).
-  Toda opção `<time>` fora do turno preferido recebe
+* **`turno`.** O turno designado das turmas até o período `ultimo_periodo_manha` é
+  a manhã, e o das demais, a tarde. A turma é o prefixo do id da classe
+  (`EC3::...` → `EC3`). Toda opção `<time>` fora do turno designado recebe
   `penalty=penalidade_fora_do_turno`, exceto as de optativas. Os limites dos
   turnos vêm de `malha`.
 * **`optativas`.** Disciplinas optativas de cada turma. Os encontros delas
@@ -88,7 +88,7 @@ def disciplina(id_classe: str) -> str:
 
 
 def turnos_preferidos(linhas: list[str], regras: dict) -> dict[str, str]:
-    """Turno preferido de cada turma: manhã até `ultimo_periodo_manha`, tarde depois."""
+    """Turno designado de cada turma: manhã até `ultimo_periodo_manha`, tarde depois."""
     ultimo = regras["turno"]["ultimo_periodo_manha"]
     preferido = {}
     for linha in linhas:
@@ -233,9 +233,9 @@ def cabecalho(preferido: dict[str, str], regras: dict, nome_regras: str, nome_le
         f"  Gerada por dados/ajustar_instancia.py a partir de {nome_lev} e {nome_regras}.",
         "  Não edite à mão: altere o levantamento ou as regras e regenere.",
         f"  Pesos de <optimization>: time=\"{pesos['time']}\" e room=\"{pesos['room']}\".",
-        f"  Preferência de horário: penalty=\"{regras['turno']['penalidade_fora_do_turno']}\" nas opções <time> fora do turno",
-        f"  preferido da turma ({turnos}).",
-        f"  Optativas ({optativas}): sem preferência de turno e fora de {', '.join(regras['restricoes_de_carga'])} da turma.",
+        f"  Critério de turno: penalty=\"{regras['turno']['penalidade_fora_do_turno']}\" nas opções <time> fora do turno",
+        f"  designado da turma ({turnos}).",
+        f"  Optativas ({optativas}): sem penalidade de turno e fora de {', '.join(regras['restricoes_de_carga'])} da turma.",
         f"  Janelas: {j['tipo']} com penalty=\"{j['penalidade']}\" em cada turma ou subturma.",
         "  Subturmas de agrupamentos diferentes: NotOverlap forte entre os encontros específicos de cada par.",
         "  Demais restrições de distribuição: iguais às do levantamento.",
@@ -267,7 +267,7 @@ def main(argv=None) -> int:
 
     a.saida.write_text("\n".join(novas) + "\n", encoding="utf-8")
 
-    print(f"turno preferido por turma: {preferido}", file=sys.stderr)
+    print(f"turno designado por turma: {preferido}", file=sys.stderr)
     print(f"opções <time> penalizadas: {n_pen}", file=sys.stderr)
     print(f"encontros de optativas tirados de {regras['restricoes_de_carga']}: {n_opt}", file=sys.stderr)
     print(f"restrições de janelas ({regras['janelas']['tipo']}): {n_jan}", file=sys.stderr)

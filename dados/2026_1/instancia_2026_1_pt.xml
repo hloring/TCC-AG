@@ -4,8 +4,8 @@
   e tipos de restrição estão traduzidos pelos termos de dados/termos_pt.json;
   a estrutura e os valores são os da versão padrão.
   Gerada por dados/traduzir_pt.py a partir de instancia_2026_1.xml.
-  Não edite à mão: a fonte única é a versão padrão, que é a que o avaliador e
-  o AG leem; altere-a e regenere esta. Sem DOCTYPE, porque o DTD da ITC 2019
+  Não edite à mão: a versão padrão é a entrada única do avaliador e do AG;
+  altere-a e regenere esta. Sem DOCTYPE, porque o DTD da ITC 2019
   descreve os nomes em inglês.
 -->
 <!--
@@ -25,9 +25,9 @@
   Gerada por dados/ajustar_instancia.py a partir de levantamento_2026_1.xml e regras_2026_1.json.
   Não edite à mão: altere o levantamento ou as regras e regenere.
   Pesos de <otimizacao>: horario="3" e sala="1".
-  Preferência de horário: penalidade="6" nas opções <horario> fora do turno
-  preferido da turma (EC1 manhã, EC2 manhã, EC3 manhã, EC4 manhã, EC5 manhã, EC7 tarde, EC8 tarde, EC9 tarde, EC10 tarde).
-  Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem preferência de turno e fora de MaxCargaDiaria, Jornada, MaxJanelas da turma.
+  Critério de turno: penalidade="6" nas opções <horario> fora do turno
+  designado da turma (EC1 manhã, EC2 manhã, EC3 manhã, EC4 manhã, EC5 manhã, EC7 tarde, EC8 tarde, EC9 tarde, EC10 tarde).
+  Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem penalidade de turno e fora de MaxCargaDiaria, Jornada, MaxJanelas da turma.
   Janelas: MaxJanelas(0,12) com penalidade="2" em cada turma ou subturma.
   Subturmas de agrupamentos diferentes: NaoSobrepostos forte entre os encontros específicos de cada par.
   Demais restrições de distribuição: iguais às do levantamento.

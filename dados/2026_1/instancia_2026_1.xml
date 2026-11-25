@@ -19,9 +19,9 @@
   Gerada por dados/ajustar_instancia.py a partir de levantamento_2026_1.xml e regras_2026_1.json.
   Não edite à mão: altere o levantamento ou as regras e regenere.
   Pesos de <optimization>: time="3" e room="1".
-  Preferência de horário: penalty="6" nas opções <time> fora do turno
-  preferido da turma (EC1 manhã, EC2 manhã, EC3 manhã, EC4 manhã, EC5 manhã, EC7 tarde, EC8 tarde, EC9 tarde, EC10 tarde).
-  Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem preferência de turno e fora de MaxDayLoad, WorkDay, MaxBreaks da turma.
+  Critério de turno: penalty="6" nas opções <time> fora do turno
+  designado da turma (EC1 manhã, EC2 manhã, EC3 manhã, EC4 manhã, EC5 manhã, EC7 tarde, EC8 tarde, EC9 tarde, EC10 tarde).
+  Optativas (EC4 TE. Prog. C, EC5 Inglês II, EC5 Tec. Prog., EC7 DM, EC8 TEES. DBF): sem penalidade de turno e fora de MaxDayLoad, WorkDay, MaxBreaks da turma.
   Janelas: MaxBreaks(0,12) com penalty="2" em cada turma ou subturma.
   Subturmas de agrupamentos diferentes: NotOverlap forte entre os encontros específicos de cada par.
   Demais restrições de distribuição: iguais às do levantamento.

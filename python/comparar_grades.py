@@ -9,13 +9,13 @@ direita, na codificação da figura de EC5 da monografia:
   tracejados;
 * asterisco no encontro fora da sala da grade oficial (sala de penalidade
   diferente de zero);
-* faixa cinza no turno preferido da turma (`regras_*.json`);
+* faixa cinza no turno designado da turma (`regras_*.json`);
 * encontros simultâneos de subturmas diferentes lado a lado, em faixas, com a
   subturma indicada por S1, S2 ou S3, como no texto (G1/G2, T1/T2/T3 e
   Grupo 1/Grupo 2 na instância).
 
 Imprime também, por turma e no total, os encontros obrigatórios fora do turno
-preferido, os encontros fora da sala da grade oficial e as janelas
+designado, os encontros fora da sala da grade oficial e as janelas
 (`MaxBreaks`) das duas grades, que devem bater com os números da monografia.
 
     python comparar_grades.py ../dados/2026_1/instancia_2026_1.xml \\
