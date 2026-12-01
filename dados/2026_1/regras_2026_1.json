@@ -1,0 +1,70 @@
+{
+  "_descricao": "Regras do modelo para o semestre 2026/1, aplicadas ao levantamento por dados/ajustar_instancia.py. Todo dado do curso que não vem da grade publicada fica aqui, e não no código.",
+  "nome_instancia": "cefetmg-timoteo-ec-2026-1",
+  "pesos": {
+    "_fonte": "padrão das instituições da ITC 2019 (Müller, Rudová e Müllerová, 2025, Tabela 5): room=1 em todas, time=3 é a mediana",
+    "time": 3,
+    "room": 1
+  },
+  "turno": {
+    "_fonte": "diretriz da coordenação do curso: do 1º ao 5º período de manhã, os demais à tarde",
+    "ultimo_periodo_manha": 5,
+    "penalidade_fora_do_turno": 6
+  },
+  "malha": {
+    "_fonte": "grade do campus, em slots de 5 min contados da meia-noite: T1 começa no slot 156 (13:00) e N1 no 219 (18:15); blocos de dois horários têm 19 slots ou mais",
+    "inicio_tarde": 156,
+    "inicio_noite": 219,
+    "min_bloco": 19
+  },
+  "optativas": {
+    "_fonte": "Projeto Pedagógico do Curso de Engenharia de Computação, Quadro 13 (matriz curricular de 2023): disciplinas ofertadas à turma que não estão entre as obrigatórias do período",
+    "EC4": [
+      "TE. Prog. C"
+    ],
+    "EC5": [
+      "Inglês II",
+      "Tec. Prog."
+    ],
+    "EC7": [
+      "DM"
+    ],
+    "EC8": [
+      "TEES. DBF"
+    ]
+  },
+  "restricoes_de_carga": [
+    "MaxDayLoad",
+    "WorkDay",
+    "MaxBreaks"
+  ],
+  "janelas": {
+    "_fonte": "cada intervalo de uma hora ou mais entre aulas de um mesmo dia (janela) é uma violação",
+    "tipo": "MaxBreaks(0,12)",
+    "penalidade": 2
+  },
+  "choques_entre_agrupamentos": {
+    "_fonte": "turmas com dois agrupamentos de subturmas: cada aluno pertence a uma subturma de cada agrupamento e a correspondência entre elas não está registrada; os encontros específicos de cada par de subturmas de agrupamentos diferentes não podem coincidir (a grade oficial respeita todos os pares)",
+    "EC3": [
+      [
+        "G1",
+        "G2"
+      ],
+      [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    ],
+    "EC7": [
+      [
+        "G1",
+        "G2"
+      ],
+      [
+        "Grupo 1",
+        "Grupo 2"
+      ]
+    ]
+  }
+}
